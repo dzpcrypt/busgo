@@ -1,0 +1,70 @@
+<div class="container py-4">
+    {{> booking-steps}}
+    {{#if error}}<div class="alert alert-danger">{{error}}</div>{{/if}}
+    <form method="post" action="/booking/{{booking.code}}/info" class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h2 class="h6">Người liên hệ</h2>
+                    <div class="row g-2">
+                        <div class="col-md-4"><input name="contact_name" class="form-control" placeholder="Họ tên" value="{{values.contact_name}}" required></div>
+                        <div class="col-md-4"><input name="contact_phone" class="form-control" placeholder="Số điện thoại" value="{{values.contact_phone}}" pattern="0[0-9]{9}" required></div>
+                        <div class="col-md-4"><input type="email" name="contact_email" class="form-control" placeholder="Email nhận vé" value="{{values.contact_email}}" required></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h2 class="h6">Tên hành khách từng ghế</h2>
+                    {{#each tickets}}
+                    <div class="input-group mb-2">
+                        <span class="input-group-text" style="width: 90px">Ghế {{seat_code}}</span>
+                        <input name="passenger_{{id}}" class="form-control" value="{{passenger_name}}" placeholder="Bỏ trống = tên người liên hệ">
+                    </div>
+                    {{/each}}
+                </div>
+            </div>
+            <div class="card shadow-sm">
+                <div class="card-body row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label">Điểm đón</label>
+                        <select name="pickup_id" class="form-select" required>
+                            {{#each pickups}}<option value="{{id}}" {{#if (eq id ../values.pickup_id)}}selected{{/if}}>{{name}}</option>{{/each}}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Điểm trả</label>
+                        <select name="dropoff_id" class="form-select" required>
+                            {{#each dropoffs}}<option value="{{id}}" {{#if (eq id ../values.dropoff_id)}}selected{{/if}}>{{name}}</option>{{/each}}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            {{> trip-summary trip=booking}}
+            <div class="card shadow-sm mt-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between"><span>{{tickets.length}} ghế</span><span>{{money booking.total}}</span></div>
+                    <label class="form-label mt-3 small">Mã khuyến mãi</label>
+                    <div class="input-group">
+                        <input name="promo_code" id="promoInput" class="form-control text-uppercase" value="{{values.promo_code}}" placeholder="VD: CHAOBAN">
+                        <button type="button" class="btn btn-outline-secondary" id="promoBtn">Áp dụng</button>
+                    </div>
+                    <div id="promoMsg" class="small mt-1"></div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold fs-5">
+                        <span>Tổng</span><span class="text-brand" id="amountText">{{money booking.total}}</span>
+                    </div>
+                    <button class="btn btn-brand w-100 mt-3">Tiếp tục thanh toán</button>
+                    {{> hold-timer}}
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<script>
+    const TOTAL = {{booking.total}};
+    const EXPIRES_AT = {{{json booking.expires_at}}};
+</script>
+<script src="/js/booking.js"></script>

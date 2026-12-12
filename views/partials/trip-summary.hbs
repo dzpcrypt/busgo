@@ -1,0 +1,10 @@
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="h6 fw-bold">{{trip.from_city}} → {{trip.to_city}}</h2>
+        <div class="small text-muted">
+            <div><i class="bi bi-clock"></i> {{datetime trip.depart_at}}</div>
+            <div><i class="bi bi-geo-alt"></i> {{trip.from_name}} → {{trip.to_name}}</div>
+            {{#if trip.plate}}<div><i class="bi bi-bus-front"></i> Xe {{trip.plate}}</div>{{/if}}
+        </div>
+    </div>
+</div>

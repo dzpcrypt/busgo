@@ -1,0 +1,40 @@
+<div class="container py-4" style="max-width: 720px">
+    {{> booking-steps}}
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h1 class="h5">Cổng thanh toán giả lập</h1>
+            <table class="table">
+                <tr><th>Mã đặt chỗ</th><td class="fw-bold">{{booking.code}}</td></tr>
+                <tr><th>Chuyến</th><td>{{booking.from_city}} → {{booking.to_city}}, {{datetime booking.depart_at}}</td></tr>
+                <tr><th>Ghế</th><td>{{#each tickets}}{{seat_code}} {{/each}}</td></tr>
+                <tr><th>Tiền vé</th><td>{{money booking.total}}</td></tr>
+                {{#if booking.discount}}<tr><th>Giảm giá ({{booking.promo_code}})</th><td>-{{money booking.discount}}</td></tr>{{/if}}
+                <tr><th>Phải trả</th><td class="fs-4 fw-bold text-brand">{{money booking.amount}}</td></tr>
+            </table>
+            <div class="row g-3 align-items-center border rounded-3 p-3 mb-3 mx-0">
+                <div class="col-sm-5 text-center">
+                    <img src="{{qr}}" alt="Mã QR chuyển khoản" class="img-fluid bg-white p-2 rounded" style="max-width: 220px">
+                    <div class="small text-muted mt-1">Quét mã bằng app ngân hàng</div>
+                </div>
+                <div class="col-sm-7">
+                    <h2 class="h6 fw-bold mb-2"><i class="bi bi-qr-code-scan"></i> Chuyển khoản qua mã QR</h2>
+                    <div class="small">Ngân hàng: <b>{{bank.name}}</b></div>
+                    <div class="small">Số tài khoản: <b>{{bank.account}}</b></div>
+                    <div class="small">Chủ tài khoản: <b>{{bank.owner}}</b></div>
+                    <div class="small">Số tiền: <b class="text-brand">{{money booking.amount}}</b></div>
+                    <div class="small">Nội dung: <b>BUSGO {{booking.code}}</b></div>
+                </div>
+            </div>
+            <p class="small text-muted">Đây là cổng thanh toán giả lập của đồ án (tài khoản không có thật). Chuyển khoản xong, bấm nút bên dưới để nhận vé.</p>
+            <form method="post" action="/booking/{{booking.code}}/payment">
+                <button name="result" value="success" class="btn btn-success w-100"><i class="bi bi-check-circle"></i> Tôi đã chuyển khoản</button>
+            </form>
+            <div class="d-flex justify-content-between mt-3">
+                <a href="/booking/{{booking.code}}/info" class="small">&larr; Sửa thông tin</a>
+            </div>
+            {{> hold-timer}}
+        </div>
+    </div>
+</div>
+<script>const EXPIRES_AT = {{{json booking.expires_at}}};</script>
+<script src="/js/booking.js"></script>

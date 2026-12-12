@@ -1,0 +1,37 @@
+<form class="row g-2 mb-3" method="get">
+    <div class="col-sm-4"><input name="q" class="form-control" placeholder="Mã đặt chỗ, tên hoặc số điện thoại" value="{{filters.q}}"></div>
+    <div class="col-sm-3"><input type="date" name="date" class="form-control" value="{{filters.date}}" title="Ngày đặt"></div>
+    <div class="col-sm-3">
+        <select name="status" class="form-select">
+            <option value="">Mọi trạng thái</option>
+            <option value="pending" {{#if (eq filters.status 'pending')}}selected{{/if}}>Chờ thanh toán</option>
+            <option value="paid" {{#if (eq filters.status 'paid')}}selected{{/if}}>Đã thanh toán</option>
+            <option value="cancelled" {{#if (eq filters.status 'cancelled')}}selected{{/if}}>Đã hủy</option>
+            <option value="expired" {{#if (eq filters.status 'expired')}}selected{{/if}}>Hết hạn</option>
+        </select>
+    </div>
+    <div class="col-sm-2 d-flex gap-2">
+        <button class="btn btn-primary">Lọc</button>
+        <a href="/admin/bookings/export?q={{filters.q}}&status={{filters.status}}&date={{filters.date}}" class="btn btn-outline-success">Xuất CSV</a>
+    </div>
+</form>
+<div class="table-responsive">
+    <table class="table table-sm table-hover align-middle bg-white shadow-sm">
+        <thead class="table-light"><tr><th>Mã</th><th>Ngày đặt</th><th>Khách</th><th>Chuyến</th><th>Số tiền</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody>
+            {{#each bookings}}
+            <tr>
+                <td class="fw-bold">{{code}}</td>
+                <td class="small">{{datetime created_at}}</td>
+                <td>{{contact_name}}<div class="small text-muted">{{contact_phone}}</div></td>
+                <td>{{from_city}} → {{to_city}}<div class="small text-muted">{{datetime depart_at}}</div></td>
+                <td>{{money amount}}</td>
+                <td><span class="badge text-bg-{{statusColor status}}">{{statusText status}}</span></td>
+                <td><a href="/booking/{{code}}" class="btn btn-sm btn-outline-primary">Xem</a></td>
+            </tr>
+            {{/each}}
+        </tbody>
+    </table>
+</div>
+{{> pagination pager=pager}}
+<p class="small text-muted text-center">Tổng cộng {{total}} đặt chỗ.</p>

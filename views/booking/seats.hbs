@@ -1,0 +1,40 @@
+<div class="container py-4">
+    {{> booking-steps}}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between mb-3">
+                        <h1 class="h5 mb-0">Chọn chỗ - {{seatLayout.name}}</h1>
+                        {{> seat-legend}}
+                    </div>
+                    {{!-- seat-map.js vẽ các ghế vào đây --}}
+                    <div id="seatMap" class="seat-map"></div>
+                    <p class="small text-muted text-center mt-3 mb-0">Sơ đồ tự cập nhật mỗi 5 giây.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            {{> trip-summary}}
+            <form method="post" action="/trips/{{trip.id}}/seats" class="card shadow-sm mt-3" id="seatForm">
+                <div class="card-body">
+                    <div>Ghế đã chọn: <b id="selectedText">chưa chọn</b></div>
+                    <div class="fs-4 fw-bold text-brand mt-2" id="totalText">0đ</div>
+                    <input type="hidden" name="seats" id="seatsInput">
+                    <button class="btn btn-brand w-100 mt-2" id="continueBtn" disabled>Tiếp tục</button>
+                    <div class="small text-muted mt-2">Tối đa {{maxSeats}} ghế. Ghế được giữ 10 phút.</div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    const TRIP_ID = {{trip.id}};
+    const PRICE = {{trip.price}};
+    const MAX_SEATS = {{maxSeats}};
+    const SEATS = {{{json seats}}};      // [{ code, floor, row, col }]
+    const COLS = {{seatLayout.cols}};
+    const SEAT_TYPE = {{{json seatLayout.seat_type}}};
+</script>
+<script src="/js/seat-draw.js"></script>
+<script src="/js/seat-map.js"></script>
