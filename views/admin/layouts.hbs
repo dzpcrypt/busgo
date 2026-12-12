@@ -1,0 +1,15 @@
+<a href="/admin/layouts/new" class="btn btn-primary mb-3"><i class="bi bi-plus-lg"></i> Thêm sơ đồ ghế</a>
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white shadow-sm">
+        <thead class="table-light"><tr><th>#</th><th>Tên</th><th>Loại ghế</th><th>Tầng</th><th>Cạnh tài xế</th><th>Hàng × Cột</th><th>Hàng cuối</th><th>Số ghế</th><th></th></tr></thead>
+        <tbody>
+            {{#each layouts}}
+            <tr>
+                <td>{{id}}</td><td>{{name}}</td><td>{{seat_type}}</td><td>{{floors}}</td>
+                <td>{{front_seats}}</td><td>{{rows}} × {{cols}}</td><td>{{back_seats}}</td><td>{{seat_count}}</td>
+                <td class="text-end text-nowrap">{{> admin-actions url=(concat "/admin/layouts/" id)}}</td>
+            </tr>
+            {{/each}}
+        </tbody>
+    </table>
+</div>

@@ -1,45 +1,67 @@
-# BusGo - Hệ thống đặt vé xe khách
+# BusGo – Hệ thống đặt vé xe khách trực tuyến
 
-Đồ án môn Lập trình Web, UMT Fall 2026, nhóm TH1.1.
+BusGo là ứng dụng web đặt vé xe khách: khách tìm chuyến, chọn ghế trên sơ đồ, thanh toán và nhận vé điện tử có mã QR; nhà xe quản lý tuyến, xe, lịch chạy, đặt chỗ và soát vé.
 
-Code viết theo đúng cấu trúc bài thực hành tuần 09:
-**Express 5 + Handlebars (express-handlebars) + knex + PostgreSQL**, chia thư mục
-`controllers / models / routers / middlewares / views`, Bootstrap 5 (CDN) cho trang chính,
-Tailwind CSS (CDN) cho trang tĩnh, AJAX bằng `fetch`.
+Đồ án môn Lập trình Web – Trường Đại học Quản lý và Công nghệ TP.HCM (UMT), học kỳ Fall 2026, nhóm TH1.1.
 
-## Cách 1: chạy bằng Docker (đúng yêu cầu đề)
+## Chức năng chính
 
-Cần cài Docker Desktop. Trong thư mục dự án chạy:
+| Đối tượng | Chức năng |
+|---|---|
+| Khách | Tìm chuyến (lọc, sắp xếp), chọn ghế, giữ ghế 10 phút, áp mã khuyến mãi, thanh toán, vé điện tử QR, tra cứu và hủy vé |
+| Thành viên | Đăng ký, xác thực email, đăng nhập, quên mật khẩu, hồ sơ, lịch sử đặt vé |
+| Nhân viên | Soát vé bằng mã vé, xem danh sách đặt chỗ |
+| Quản trị | Bến xe, điểm đón/trả, tuyến, sơ đồ ghế, xe, lịch chạy, tin tức, khuyến mãi, FAQ, chính sách, người dùng, thống kê doanh thu |
+
+## Công nghệ
+
+- **Backend:** Node.js 22, Express 5, express-handlebars (render phía server), express-session, bcryptjs
+- **CSDL:** PostgreSQL 16, Knex (migration, seed, transaction)
+- **Giao diện:** Bootstrap 5, Tailwind CSS (trang tĩnh), Chart.js, Fetch API (AJAX)
+- **Khác:** Nodemailer (email), qrcode (vé QR), Docker Compose
+
+## Chạy bằng Docker
 
 ```bash
 docker compose up --build
 ```
 
-- Web: http://localhost:3000
-- Xem email (xác thực tài khoản, vé điện tử): http://localhost:8025
-- Lần đầu chạy sẽ tự tạo bảng và dữ liệu mẫu. Muốn xóa sạch làm lại: `docker compose down -v`
+| Dịch vụ | Địa chỉ |
+|---|---|
+| Web | http://localhost:3000 |
+| Hộp thư thử (Mailpit) | http://localhost:8025 |
+| PostgreSQL | localhost:5433 |
 
-## Cách 2: chạy trực tiếp (giống các bài tuần)
+Lần chạy đầu tự tạo bảng và dữ liệu mẫu. Xóa dữ liệu để nạp lại: `docker compose down -v`.
 
-Cần Node.js 22 và PostgreSQL.
+## Chạy trực tiếp
+
+Yêu cầu: Node.js 22, PostgreSQL 16 và một database tên `busgo`.
 
 ```bash
 npm install
-copy .env.example .env      # Windows (macOS/Linux: cp .env.example .env)
-# sửa DB_PASSWORD trong .env cho đúng mật khẩu PostgreSQL của máy
-# tạo database tên busgo (bằng pgAdmin hoặc: createdb -U postgres busgo)
-npm run setup               # tạo bảng (migrate) + dữ liệu mẫu (seed)
-npm run dev                 # chạy bằng nodemon
+cp .env.example .env        # Windows: copy .env.example .env, rồi sửa DB_PASSWORD
+npm run setup               # migrate + seed
+npm run dev
 ```
 
-Không cấu hình email (`SMTP_HOST` trống) thì email được in ra cửa sổ terminal và tài khoản đăng ký xong dùng được ngay, không cần xác thực.
+| Lệnh | Tác dụng |
+|---|---|
+| `npm start` | Chạy server |
+| `npm run dev` | Chạy với nodemon |
+| `npm run migrate` | Tạo / cập nhật bảng |
+| `npm run seed` | Nạp lại dữ liệu mẫu |
 
-Muốn gửi email thật bằng Gmail:
-1. Bật Xác minh 2 bước cho tài khoản Google.
-2. Vào https://myaccount.google.com/apppasswords, tạo một Mật khẩu ứng dụng (16 ký tự).
-3. Sửa file `.env`: `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_USER=gmail của bạn`, `SMTP_PASS=mật khẩu ứng dụng` (viết liền, bỏ dấu cách), rồi chạy lại `npm start`.
+## Biến môi trường
 
-## Tài khoản demo
+| Biến | Ý nghĩa |
+|---|---|
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Kết nối PostgreSQL |
+| `SESSION_SECRET` | Khóa ký cookie session |
+| `BASE_URL` | Địa chỉ web, dùng để tạo link trong email |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Máy chủ gửi email. Để trống `SMTP_HOST` thì email được in ra console và tài khoản mới kích hoạt ngay |
+
+## Tài khoản thử
 
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
@@ -47,68 +69,43 @@ Muốn gửi email thật bằng Gmail:
 | Nhân viên | staff@busgo.vn | Staff@123 |
 | Khách hàng | khach@busgo.vn | Khach@123 |
 
-- Tra cứu vé không cần đăng nhập: mã **DEMO26**, số điện thoại **0901234567**
-- Mã khuyến mãi: **CHAOBAN**, **SINHVIEN**, **TET2027**
+Tra cứu vé: mã `DEMO26`, số điện thoại `0901234567`. Mã khuyến mãi: `CHAOBAN`, `SINHVIEN`, `TET2027`, `CUOITUAN`.
 
-## Quy định nghiệp vụ nhóm tự chọn
+## Quy định nghiệp vụ
 
-- Giữ ghế 10 phút, mỗi lần đặt tối đa 6 ghế.
-- Hủy trước giờ khởi hành ít nhất 24 giờ được hoàn 90%. Nhà xe hủy chuyến thì hoàn 100%.
-- Nhân viên chỉ soát vé trong vòng 12 giờ trước giờ khởi hành.
+- Giữ ghế 10 phút, tối đa 6 ghế mỗi lần đặt.
+- Hủy trước giờ khởi hành ít nhất 24 giờ được hoàn 90%; nhà xe hủy chuyến hoàn 100%.
+- Soát vé trong vòng 12 giờ trước giờ khởi hành.
 
 ## Cấu trúc thư mục
 
 ```
-server.js            cấu hình Express, Handlebars, session, gắn các router, middleware lỗi
-knexfile.js          cấu hình kết nối PostgreSQL cho knex
-db/migrations/       tạo bảng (mỗi thành viên 1 file)
-db/seeds/            dữ liệu mẫu
-models/              truy vấn CSDL bằng knex (*.m.js)
-controllers/         xử lý yêu cầu (*.c.js)
-routers/             khai báo đường dẫn (*.r.js)
-middlewares/         kiểm tra đăng nhập, phân quyền (auth.mw.js), trang 404 và lỗi (error.mw.js)
-utils/               helper cho view, đọc form, phân trang, gửi email, sinh mã
-views/               giao diện Handlebars (layouts, partials, các trang)
-public/              css, js chạy trên trình duyệt (AJAX), ảnh
+├── server.js            Khởi tạo Express, Handlebars, session, router
+├── knexfile.js          Cấu hình Knex
+├── db/
+│   ├── migrations/      Tạo bảng
+│   └── seeds/           Dữ liệu mẫu
+├── models/              Truy vấn CSDL (*.m.js)
+├── controllers/         Xử lý request (*.c.js)
+├── routers/             Định tuyến (*.r.js)
+├── middlewares/         Xác thực, phân quyền, xử lý lỗi
+├── utils/               Helper view, form, phân trang, email
+├── views/               Layout, partial và trang Handlebars
+└── public/              CSS, JavaScript phía trình duyệt, ảnh
 ```
 
-## Đối chiếu với bài học trên lớp
+## Nhóm thực hiện
 
-| Kiến thức | Học ở | Dùng trong BusGo |
+| Thành viên | MSSV | Phụ trách |
 |---|---|---|
-| HTML, CSS, Bootstrap, responsive | Tuần 02, 03 | Mọi trang (lưới `row`/`col`, `navbar`, `card`), Tailwind cho trang tĩnh |
-| JavaScript, DOM, `fetch` | Tuần 04 | `public/js/*`: lọc chuyến, sơ đồ ghế, mã khuyến mãi, soát vé, chatbot |
-| Node.js, npm, ES module | Tuần 05 | `package.json`, `import/export` |
-| Express, middleware, MVC, Handlebars, helper, partial, layout | Tuần 06 | `controllers / models / routers / views`, `middlewares/*.mw.js`, `utils/helpers.js` |
-| Form: validate → 422, PRG → 303 | Tuần 06 | Toàn bộ form quản trị, đặt vé |
-| PostgreSQL, knex, migration, seed, transaction | Tuần 07 | `db/migrations`, `db/seeds`, giữ ghế / thanh toán / hủy chuyến dùng `db.transaction` |
-| Session, bcrypt, regenerate, flash, phân quyền | Tuần 08 | `controllers/auth.c.js`, `middlewares/auth.mw.js`, `req.session.flash` |
-| Phân trang LIMIT/OFFSET, `buildPager` | Tuần 08 | `utils/pager.js`, tin tức, quản lý đặt chỗ, người dùng |
-| Git, Docker, docker compose | Tuần 09 | `Dockerfile`, `docker-compose.yml`, `.gitignore` |
+| Nguyễn Tiến Bình | 2403700322 | Tài khoản, xác thực, phân quyền |
+| Lương Tiểu Long | 2403700206 | Danh mục vận hành, nội dung, trang tĩnh, giao diện quản trị |
+| Nguyễn Đức Thành Tài | 2403700336 | Lịch chạy, tìm chuyến, giao diện khách |
+| Trần Quang Khải | 2403700213 | Đặt vé, thanh toán, tra cứu, dữ liệu mẫu |
+| Cao Tài Lộc | | Vé điện tử, soát vé, thống kê, trợ lý ảo, Docker |
 
-Phần đề bài yêu cầu nhưng lớp chưa dạy, nhóm dùng thư viện cho đơn giản: gửi email (`nodemailer`), tạo mã QR (`qrcode`), biểu đồ (`Chart.js` qua CDN).
+Chi tiết file và đường dẫn của từng phần: [PHAN_CONG.md](PHAN_CONG.md).
 
-Phân công chi tiết: xem [PHAN_CONG.md](PHAN_CONG.md).
+## Quy trình làm việc
 
-## Làm việc nhóm với Git
-
-Repo: https://github.com/dzpcrypt/busgo (mỗi thành viên được mời làm collaborator).
-
-```bash
-# lần đầu
-git clone https://github.com/dzpcrypt/busgo.git
-
-# tạo nhánh riêng (1 lần): tv1-auth, tv2-catalog, tv3-trips, tv4-booking, tv5-operations
-git checkout main
-git pull
-git checkout -b tvX-ten-phan
-
-# mỗi việc nhỏ
-git add .
-git commit -m "TVx: mô tả ngắn"
-git push -u origin tvX-ten-phan   # lần sau chỉ cần git push
-```
-
-Xong phần mình thì mở Pull Request vào `main` trên GitHub, chủ repo duyệt rồi Merge. Mỗi người chỉ sửa file của phần mình (xem `PHAN_CONG.md`); sửa file dùng chung thì báo nhóm trước.
-
-Việc của từng thành viên và kịch bản demo 10 bước: xem `docs/viec-nhom-va-kich-ban-demo.md`.
+Mỗi thành viên làm trên nhánh riêng (`tv1-auth`, `tv2-catalog`, `tv3-trips`, `tv4-booking`, `tv5-operations`) và mở Pull Request vào `main`; chủ repo review rồi merge.

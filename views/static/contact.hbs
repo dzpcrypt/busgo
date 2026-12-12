@@ -1,0 +1,20 @@
+<h1 class="text-3xl font-bold">Liên hệ</h1>
+<div class="mt-6 grid gap-6 md:grid-cols-2">
+    <div class="rounded-xl bg-white p-6 shadow-sm space-y-3 text-sm">
+        <p>📞 Tổng đài: <b>1800 1234</b> (6:00 - 22:00)</p>
+        <p>✉️ Email: <b>hotro@busgo.vn</b></p>
+        <p>🏢 Văn phòng: Trường Đại học Quản lý và Công nghệ TP.HCM (UMT)</p>
+    </div>
+    <div class="rounded-xl bg-white p-6 shadow-sm">
+        {{#if sent}}
+        <div class="rounded-lg bg-green-50 p-4 text-green-700">Cảm ơn {{name}}, BusGo đã nhận tin nhắn và sẽ phản hồi sớm.</div>
+        {{else}}
+        <form method="post" action="/contact" class="space-y-3">
+            <input name="name" required placeholder="Họ tên" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-orange-500 focus:outline-none">
+            <input name="email" type="email" required placeholder="Email" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-orange-500 focus:outline-none">
+            <textarea name="message" required rows="4" placeholder="Nội dung" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-orange-500 focus:outline-none"></textarea>
+            <button class="rounded-lg bg-orange-600 px-4 py-2 font-medium text-white hover:bg-orange-700">Gửi</button>
+        </form>
+        {{/if}}
+    </div>
+</div>

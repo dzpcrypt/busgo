@@ -1,0 +1,26 @@
+<div class="card shadow-sm" style="max-width: 640px">
+    <div class="card-body">
+        <form method="post" action="/admin/stations{{#if values.id}}/{{values.id}}{{/if}}">
+            <div class="mb-3">
+                <label class="form-label">Tên bến</label>
+                <input name="name" class="form-control" value="{{values.name}}">
+                {{> field-error message=errors.name}}
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Thành phố</label>
+                <input name="city" class="form-control" value="{{values.city}}">
+                {{> field-error message=errors.city}}
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Địa chỉ</label>
+                <input name="address" class="form-control" value="{{values.address}}">
+            </div>
+            <div class="form-check mb-3">
+                <input type="checkbox" class="form-check-input" name="is_active" id="is_active" value="1" {{#if values.is_active}}checked{{/if}}>
+                <label class="form-check-label" for="is_active">Đang hoạt động</label>
+            </div>
+            <button class="btn btn-primary">Lưu</button>
+            <a href="/admin/stations" class="btn btn-outline-secondary">Quay lại</a>
+        </form>
+    </div>
+</div>

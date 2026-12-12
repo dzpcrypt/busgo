@@ -1,0 +1,27 @@
+<div class="card shadow-sm" style="max-width: 640px">
+    <div class="card-body">
+        <form method="post" action="/admin/pickup-points{{#if values.id}}/{{values.id}}{{/if}}">
+            <div class="mb-3">
+                <label class="form-label">Thuộc bến</label>
+                <select name="station_id" class="form-select">
+                    <option value="">-- Chọn bến --</option>
+                    {{#each stations}}
+                    <option value="{{id}}" {{#if (eq id ../values.station_id)}}selected{{/if}}>{{name}} ({{city}})</option>
+                    {{/each}}
+                </select>
+                {{> field-error message=errors.station_id}}
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Tên điểm</label>
+                <input name="name" class="form-control" value="{{values.name}}">
+                {{> field-error message=errors.name}}
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Địa chỉ</label>
+                <input name="address" class="form-control" value="{{values.address}}">
+            </div>
+            <button class="btn btn-primary">Lưu</button>
+            <a href="/admin/pickup-points" class="btn btn-outline-secondary">Quay lại</a>
+        </form>
+    </div>
+</div>

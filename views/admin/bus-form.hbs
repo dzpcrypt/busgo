@@ -1,0 +1,29 @@
+<div class="card shadow-sm" style="max-width: 640px">
+    <div class="card-body">
+        <form method="post" action="/admin/buses{{#if values.id}}/{{values.id}}{{/if}}">
+            <div class="mb-3">
+                <label class="form-label">Biển số</label>
+                <input name="plate" class="form-control" value="{{values.plate}}">
+                {{> field-error message=errors.plate}}
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Sơ đồ ghế</label>
+                <select name="layout_id" class="form-select">
+                    <option value="">-- Chọn --</option>
+                    {{#each layouts}}<option value="{{id}}" {{#if (eq id ../values.layout_id)}}selected{{/if}}>{{name}}</option>{{/each}}
+                </select>
+                {{> field-error message=errors.layout_id}}
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Tiện ích</label>
+                <input name="amenities" class="form-control" value="{{values.amenities}}" placeholder="Wifi, nước uống, ...">
+            </div>
+            <div class="form-check mb-3">
+                <input type="checkbox" class="form-check-input" name="is_active" id="is_active" value="1" {{#if values.is_active}}checked{{/if}}>
+                <label class="form-check-label" for="is_active">Đang hoạt động</label>
+            </div>
+            <button class="btn btn-primary">Lưu</button>
+            <a href="/admin/buses" class="btn btn-outline-secondary">Quay lại</a>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,30 @@
+<div class="card shadow-sm" style="max-width: 760px">
+    <div class="card-body">
+        <form method="post" action="/admin/news{{#if values.id}}/{{values.id}}{{/if}}">
+            <div class="mb-3">
+                <label class="form-label">Tiêu đề</label>
+                <input name="title" class="form-control" value="{{values.title}}">
+                {{> field-error message=errors.title}}
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Tóm tắt</label>
+                <textarea name="summary" class="form-control" rows="2">{{values.summary}}</textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Nội dung (các đoạn cách nhau một dòng trống)</label>
+                <textarea name="content" class="form-control" rows="8">{{values.content}}</textarea>
+                {{> field-error message=errors.content}}
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Đường dẫn ảnh</label>
+                <input name="image" class="form-control" value="{{values.image}}" placeholder="/imgs/news-1.jpg">
+            </div>
+            <div class="form-check mb-3">
+                <input type="checkbox" class="form-check-input" name="is_published" id="is_published" value="1" {{#if values.is_published}}checked{{/if}}>
+                <label class="form-check-label" for="is_published">Hiển thị trên web</label>
+            </div>
+            <button class="btn btn-primary">Lưu</button>
+            <a href="/admin/news" class="btn btn-outline-secondary">Quay lại</a>
+        </form>
+    </div>
+</div>

@@ -1,4 +1,4 @@
-// Middleware xử lý trang không tồn tại và lỗi (theo slide Tuần 06)
+// Middleware xử lý trang không tồn tại (404) và lỗi server (500)
 
 // 404: đặt sau mọi route, chỉ chạy khi không route nào trả lời
 export function notFound(req, res) {

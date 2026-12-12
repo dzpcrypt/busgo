@@ -1,7 +1,6 @@
 # Phân công nhóm TH1.1 - BusGo
 
 Mỗi người làm trọn một nhóm chức năng: **CSDL (migration) → model → controller → router → view**.
-Đầu mỗi file đều có ghi chú `TVx` cho biết ai phụ trách.
 Dùng chung cả nhóm: `server.js`, `knexfile.js`, `models/db.js`, `middlewares/error.mw.js`, `utils/helpers.js`, `public/css/style.css`.
 
 | # | Thành viên | MSSV | Nhóm chức năng |
@@ -28,7 +27,7 @@ Dùng chung cả nhóm: `server.js`, `knexfile.js`, `models/db.js`, `middlewares
 Đường dẫn: `/auth/register`, `/auth/verify`, `/auth/login`, `/auth/logout`, `/auth/forgot`, `/auth/reset`,
 `/account` (hồ sơ, đổi mật khẩu), `/account/history` (lịch sử đặt vé), `/admin/users` (tạo nhân viên, đổi vai trò, khóa tài khoản).
 
-Cần hiểu khi vấn đáp: bcrypt băm mật khẩu; token ngẫu nhiên bằng `crypto.randomBytes` cho xác thực email và quên mật khẩu (hiệu lực 1 giờ);
+Ghi chú kỹ thuật: bcrypt băm mật khẩu; token ngẫu nhiên bằng `crypto.randomBytes` cho xác thực email và quên mật khẩu (hiệu lực 1 giờ);
 `req.session.regenerate` khi đăng nhập; 3 vai trò customer / staff / admin và khách vãng lai (chưa đăng nhập).
 
 ## TV2 - Lương Tiểu Long: Danh mục, nội dung, trang tĩnh
@@ -50,7 +49,7 @@ Cần hiểu khi vấn đáp: bcrypt băm mật khẩu; token ngẫu nhiên bằ
 `/admin/news`, `/admin/promotions`, `/admin/faqs`, `/admin/policies`.
 Trang khách: `/news` (có phân trang), `/news/:slug`, `/promotions`. Trang tĩnh (Tailwind): `/about`, `/guide`, `/faq`, `/contact`, `/policies/:slug`.
 
-Cần hiểu: mẫu form của slide Tuần 06: model có hàm `validate` trả về object lỗi, sai thì render lại form với status 422 và giữ giá trị đã nhập,
+Ghi chú kỹ thuật: model có hàm `validate` trả về object lỗi, sai thì render lại form với status 422 và giữ giá trị đã nhập,
 đúng thì lưu, gán flash rồi `redirect(303)` (mẫu PRG); xóa bản ghi đang được dùng sẽ bị lỗi khóa ngoại `23503` nên báo người dùng;
 sơ đồ ghế = số tầng × số hàng × số cột, ghế mã A01... (tầng dưới), B01... (tầng trên).
 
@@ -69,7 +68,7 @@ sơ đồ ghế = số tầng × số hàng × số cột, ghế mã A01... (t�
 Đường dẫn: `/` (trang chủ), `/trips/search` (kết quả), `/api/trips` (API JSON), `/trips/:id` (chi tiết),
 `/admin/trips` (danh sách, thêm, sửa), `/admin/trips/schedule` (lập lịch hàng loạt), `POST /admin/trips/:id/status` (đổi trạng thái).
 
-Cần hiểu: vòng đời chuyến Lên lịch → Mở bán → Đã xuất bến → Hoàn thành, hoặc Hủy; hủy chuyến thì hủy luôn đặt chỗ trong cùng transaction;
+Ghi chú kỹ thuật: vòng đời chuyến Lên lịch → Mở bán → Đã xuất bến → Hoàn thành, hoặc Hủy; hủy chuyến thì hủy luôn đặt chỗ trong cùng transaction;
 một xe không chạy 2 chuyến chồng giờ (`busIsBusy`); `server.js` mỗi phút tự chuyển trạng thái chuyến đến giờ.
 
 ## TV4 - Trần Quang Khải: Đặt vé và thanh toán
@@ -87,7 +86,7 @@ một xe không chạy 2 chuyến chồng giờ (`busIsBusy`); `server.js` mỗi
 Đường dẫn: `/trips/:id/seats` (chọn ghế), `/api/trips/:id/seats`, `/booking/:code/info`, `/api/promotions/check`,
 `/booking/:code/payment` (thanh toán giả lập), `/booking/:code` (chi tiết, hủy), `/lookup` (tra cứu), `/admin/bookings` (có tìm kiếm, phân trang).
 
-Cần hiểu: vòng đời đặt chỗ Chờ thanh toán → Đã thanh toán / Hết hạn / Đã hủy; giữ ghế dùng transaction của knex (Tuần 07); chống bán trùng ghế bằng UNIQUE index
+Ghi chú kỹ thuật: vòng đời đặt chỗ Chờ thanh toán → Đã thanh toán / Hết hạn / Đã hủy; giữ ghế dùng transaction của Knex; chống bán trùng ghế bằng UNIQUE index
 `(trip_id, seat_code)` chỉ tính vé còn hiệu lực (lỗi `23505`); hết 10 phút thì `expireOld()` nhả ghế; hủy trước 24 giờ hoàn 90%.
 
 ## TV5 - Cao Tài Lộc: Vé điện tử, vận hành, báo cáo, trợ lý ảo
@@ -105,19 +104,7 @@ Cần hiểu: vòng đời đặt chỗ Chờ thanh toán → Đã thanh toán /
 Đường dẫn: `/booking/:code/ticket` (vé QR, in vé), `/admin` (tổng quan + biểu đồ Chart.js), `/admin/checkin` (soát vé),
 `/api/checkin`, `/api/chatbot`.
 
-Cần hiểu: mã QR tạo bằng thư viện `qrcode` (ảnh data URL); soát vé chỉ nhận vé còn hiệu lực, trong 12 giờ trước giờ chạy;
-trợ lý ảo trả lời theo từ khóa bằng `if (text.includes(...))` (chính sách hủy vé, hành lý, giữ ghế, khuyến mãi), câu khác thì hướng dẫn gọi tổng đài hoặc Zalo, không dùng AI;
+Ghi chú kỹ thuật: mã QR tạo bằng thư viện `qrcode` (ảnh data URL); soát vé chỉ nhận vé còn hiệu lực, trong 12 giờ trước giờ chạy;
+trợ lý ảo trả lời theo từ khóa bằng `if (text.includes(...))` (chính sách hủy vé, hành lý, giữ ghế, khuyến mãi), câu khác thì hướng dẫn gọi tổng đài hoặc Zalo;
 biểu đồ doanh thu: controller cộng tiền theo từng ngày rồi truyền mảng cho Chart.js vẽ;
 docker compose gồm 3 dịch vụ: app, db (PostgreSQL 16), mailpit.
-
----
-
-## Gợi ý làm việc với Git
-
-1. Repo chung: https://github.com/dzpcrypt/busgo (mỗi người được mời làm collaborator).
-2. Mỗi người làm trên nhánh riêng: `tv1-auth`, `tv2-catalog`, `tv3-trips`, `tv4-booking`, `tv5-operations`
-   (`git checkout main` → `git pull` → `git checkout -b tvX-...`).
-3. Chỉ sửa các file của mình; sửa file dùng chung thì báo nhóm.
-4. Mỗi việc nhỏ một commit: `git add .` → `git commit -m "TVx: mô tả ngắn"` → `git push -u origin tvX-...`.
-5. Xong phần mình thì mở Pull Request vào `main` trên GitHub; chủ repo xem "Files changed" rồi Merge.
-6. Sau khi merge, mọi người `git checkout main` → `git pull` để lấy code mới nhất.

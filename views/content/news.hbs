@@ -1,0 +1,18 @@
+<div class="container py-4">
+    <h1 class="h3 mb-4">Tin tức</h1>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        {{#each news}}
+        <div class="col">
+            <a href="/news/{{slug}}" class="card h-100 shadow-sm card-hover text-decoration-none text-body">
+                <img src="{{image}}" class="card-img-top" alt="{{title}}" style="aspect-ratio: 2/1; object-fit: cover">
+                <div class="card-body">
+                    <div class="small text-muted mb-1">{{date created_at}}</div>
+                    <h2 class="h6 card-title">{{title}}</h2>
+                    <p class="card-text small text-muted">{{summary}}</p>
+                </div>
+            </a>
+        </div>
+        {{/each}}
+    </div>
+    <div class="mt-4">{{> pagination pager=pager}}</div>
+</div>
