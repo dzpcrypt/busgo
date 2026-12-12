@@ -1,0 +1,74 @@
+<form class="row g-2 mb-3" method="get">
+    <div class="col-sm-3"><input type="date" name="date" class="form-control" value="{{filters.date}}"></div>
+    <div class="col-sm-3">
+        <select name="routeId" class="form-select">
+            <option value="">Tất cả tuyến</option>
+            {{#each routes}}<option value="{{id}}" {{#if (eq id ../filters.routeId)}}selected{{/if}}>{{from_city}} → {{to_city}}</option>{{/each}}
+        </select>
+    </div>
+    <div class="col-sm-3">
+        <select name="status" class="form-select">
+            <option value="">Mọi trạng thái</option>
+            <option value="scheduled" {{#if (eq filters.status 'scheduled')}}selected{{/if}}>Lên lịch</option>
+            <option value="open" {{#if (eq filters.status 'open')}}selected{{/if}}>Mở bán</option>
+            <option value="departed" {{#if (eq filters.status 'departed')}}selected{{/if}}>Đã xuất bến</option>
+            <option value="completed" {{#if (eq filters.status 'completed')}}selected{{/if}}>Hoàn thành</option>
+            <option value="cancelled" {{#if (eq filters.status 'cancelled')}}selected{{/if}}>Đã hủy</option>
+        </select>
+    </div>
+    <div class="col-sm-3 d-flex gap-2">
+        <button class="btn btn-primary">Lọc</button>
+        <a href="/admin/trips/new" class="btn btn-success">Thêm</a>
+        <a href="/admin/trips/schedule" class="btn btn-outline-success">Lập lịch</a>
+    </div>
+</form>
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white shadow-sm">
+        <thead class="table-light">
+            <tr><th>#</th><th>Tuyến</th><th>Khởi hành</th><th>Xe</th><th>Đã đặt</th><th>Giá</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr>
+        </thead>
+        <tbody>
+            {{#each trips}}
+            <tr>
+                <td>{{id}}</td>
+                <td>{{from_city}} → {{to_city}}</td>
+                <td>{{datetime depart_at}}</td>
+                <td>{{#if plate}}{{plate}}{{else}}<span class="text-danger">Chưa có xe</span>{{/if}}</td>
+                <td>{{booked_seats}}/{{total_seats}}</td>
+                <td>{{money price}}</td>
+                <td><span class="badge text-bg-{{statusColor status}}">{{statusText status}}</span></td>
+                <td class="text-end text-nowrap">
+                    {{#if (or (eq status 'scheduled') (eq status 'open'))}}
+                    <a href="/admin/trips/{{id}}/edit" class="btn btn-sm btn-outline-primary">Sửa</a>
+                    {{/if}}
+                    {{!-- Các nút chuyển trạng thái theo vòng đời chuyến --}}
+                    <form method="post" action="/admin/trips/{{id}}/status" class="d-inline">
+                        {{#if (eq status 'scheduled')}}
+                        <button name="status" value="open" class="btn btn-sm btn-success">Mở bán</button>
+                        {{/if}}
+                        {{#if (eq status 'open')}}
+                        <button name="status" value="departed" class="btn btn-sm btn-primary">Xuất bến</button>
+                        {{/if}}
+                        {{#if (eq status 'departed')}}
+                        <button name="status" value="completed" class="btn btn-sm btn-dark">Hoàn thành</button>
+                        {{/if}}
+                        {{#if (or (eq status 'scheduled') (eq status 'open'))}}
+                        <button name="status" value="cancelled" class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('Hủy chuyến? Mọi vé đã bán sẽ được hoàn 100%.')">Hủy</button>
+                        {{/if}}
+                    </form>
+                </td>
+            </tr>
+            {{else}}
+            <tr><td colspan="8" class="text-center text-muted">Không có chuyến nào</td></tr>
+            {{/each}}
+        </tbody>
+        <tfoot class="table-light fw-semibold">
+            <tr>
+                <td colspan="4">Tổng: {{summary.count}} chuyến</td>
+                <td>{{summary.booked}}/{{summary.seats}}</td>
+                <td colspan="3">Doanh thu dự kiến: {{money summary.revenue}}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

@@ -1,0 +1,117 @@
+<section class="hero py-5">
+    <div class="container">
+        <h1 class="fw-bold">Đặt vé xe khách dễ dàng</h1>
+        <p class="lead mb-4">Chọn ghế yêu thích, thanh toán nhanh, nhận vé điện tử có mã QR.</p>
+        <div class="card search-card shadow">
+            <div class="card-body p-3 p-md-4 text-body">
+                {{> search-form}}
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-4">
+    <h2 class="h4 mb-3">Tại sao chọn BusGo</h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-5">
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <img src="/imgs/home/chon-ghe.jpg" class="card-img-top img-cover" alt="Ghế trên xe khách" style="aspect-ratio: 16/9">
+                <div class="card-body">
+                    <h3 class="h6 fw-bold">Chọn chỗ trên sơ đồ</h3>
+                    <p class="small text-muted mb-0">Xem trước vị trí ghế, chọn tối đa 6 chỗ, ghế được giữ 10 phút.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <img src="/imgs/home/ve-qr.jpg" class="card-img-top img-cover" alt="Quét mã QR" style="aspect-ratio: 16/9">
+                <div class="card-body">
+                    <h3 class="h6 fw-bold">Vé điện tử QR</h3>
+                    <p class="small text-muted mb-0">Vé gửi qua email, mỗi ghế một mã QR, lên xe chỉ cần đưa mã.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <img src="/imgs/home/huy-ve.jpg" class="card-img-top img-cover" alt="Xe khách" style="aspect-ratio: 16/9">
+                <div class="card-body">
+                    <h3 class="h6 fw-bold">Hủy vé dễ dàng</h3>
+                    <p class="small text-muted mb-0">Hủy trước 24 giờ hoàn 90%. Nhà xe hủy chuyến hoàn 100%.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <img src="/imgs/home/ho-tro.jpg" class="card-img-top img-cover" alt="Tổng đài hỗ trợ" style="aspect-ratio: 16/9">
+                <div class="card-body">
+                    <h3 class="h6 fw-bold">Hỗ trợ nhanh</h3>
+                    <p class="small text-muted mb-0">Tổng đài 1800 1234 hoặc Zalo 0909 123 456.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h4 mb-3">Điểm đến nổi bật</h2>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 mb-5">
+        {{#each cities}}
+        <div class="col">
+            <a class="city-card" href="/trips/search?to={{this}}&date={{../today}}">
+                <img src="{{cityImg this}}" class="img-cover" alt="{{this}}">
+                <span>{{this}}</span>
+            </a>
+        </div>
+        {{/each}}
+    </div>
+
+    <h2 class="h4 mb-3">Tuyến phổ biến</h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+        {{#each routes}}
+        <div class="col">
+            <a class="card h-100 card-hover text-decoration-none text-body shadow-sm"
+                href="/trips/search?from={{from_city}}&to={{to_city}}&date={{../today}}">
+                <img src="{{cityImg to_city}}" class="card-img-top img-cover" alt="{{to_city}}" style="aspect-ratio: 16/9">
+                <div class="card-body">
+                    <h3 class="h6 fw-bold mb-1">{{from_city}} <i class="bi bi-arrow-right"></i> {{to_city}}</h3>
+                    <div class="small text-muted">{{duration duration_min}} · {{sold}} vé đã bán</div>
+                    <div class="text-brand fw-semibold mt-2">Từ {{money base_price}}</div>
+                </div>
+            </a>
+        </div>
+        {{/each}}
+    </div>
+
+    {{#if promotions.length}}
+    <h2 class="h4 mt-5 mb-3">Khuyến mãi</h2>
+    <div class="row g-3">
+        {{#each promotions}}
+        <div class="col-md-4">
+            <div class="card h-100 border-warning">
+                <div class="card-body">
+                    <span class="badge text-bg-warning mb-2">{{code}}</span>
+                    <div class="fw-semibold">{{title}}</div>
+                    <div class="small text-muted">Giảm {{discount_percent}}%, tối đa {{money max_discount}}</div>
+                </div>
+            </div>
+        </div>
+        {{/each}}
+    </div>
+    {{/if}}
+
+    <div class="d-flex justify-content-between align-items-center mt-5 mb-3">
+        <h2 class="h4 mb-0">Tin tức</h2>
+        <a href="/news">Xem tất cả</a>
+    </div>
+    <div class="row g-3">
+        {{#each news}}
+        <div class="col-md-4">
+            <a href="/news/{{slug}}" class="card h-100 card-hover text-decoration-none text-body shadow-sm">
+                <img src="{{image}}" class="card-img-top" alt="" style="aspect-ratio: 2/1; object-fit: cover">
+                <div class="card-body">
+                    <h3 class="h6">{{title}}</h3>
+                    <p class="small text-muted mb-0">{{summary}}</p>
+                </div>
+            </a>
+        </div>
+        {{/each}}
+    </div>
+</div>

@@ -1,0 +1,37 @@
+{{!-- TV3 - Thanh điều hướng của trang khách hàng --}}
+<nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-brand" href="/"><i class="bi bi-bus-front"></i> BusGo</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Trang chủ</a></li>
+                <li class="nav-item"><a class="nav-link" href="/lookup">Tra cứu vé</a></li>
+                <li class="nav-item"><a class="nav-link" href="/promotions">Khuyến mãi</a></li>
+                <li class="nav-item"><a class="nav-link" href="/news">Tin tức</a></li>
+                <li class="nav-item"><a class="nav-link" href="/about">Giới thiệu</a></li>
+            </ul>
+            {{#if user}}
+            <div class="dropdown">
+                <a class="btn btn-outline-secondary dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                    <i class="bi bi-person-circle"></i> {{user.name}}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="/account">Hồ sơ của tôi</a></li>
+                    <li><a class="dropdown-item" href="/account/history">Lịch sử đặt vé</a></li>
+                    {{#if (or (eq user.role 'admin') (eq user.role 'staff'))}}
+                    <li><a class="dropdown-item" href="/admin">Trang quản trị</a></li>
+                    {{/if}}
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="/auth/logout">Đăng xuất</a></li>
+                </ul>
+            </div>
+            {{else}}
+            <a class="btn btn-outline-primary me-2" href="/auth/login">Đăng nhập</a>
+            <a class="btn btn-brand" href="/auth/register">Đăng ký</a>
+            {{/if}}
+        </div>
+    </div>
+</nav>
