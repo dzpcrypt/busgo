@@ -1,0 +1,45 @@
+<div class="card shadow-sm" style="max-width: 640px">
+    <div class="card-body">
+        <form method="post" action="/admin/routes{{#if values.id}}/{{values.id}}{{/if}}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Bến đi</label>
+                    <select name="from_station_id" class="form-select">
+                        <option value="">-- Chọn --</option>
+                        {{#each stations}}<option value="{{id}}" {{#if (eq id ../values.from_station_id)}}selected{{/if}}>{{name}}</option>{{/each}}
+                    </select>
+                    {{> field-error message=errors.from_station_id}}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Bến đến</label>
+                    <select name="to_station_id" class="form-select">
+                        <option value="">-- Chọn --</option>
+                        {{#each stations}}<option value="{{id}}" {{#if (eq id ../values.to_station_id)}}selected{{/if}}>{{name}}</option>{{/each}}
+                    </select>
+                    {{> field-error message=errors.to_station_id}}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Quãng đường (km)</label>
+                    <input type="number" name="distance_km" class="form-control" value="{{values.distance_km}}">
+                    {{> field-error message=errors.distance_km}}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Thời gian chạy (phút)</label>
+                    <input type="number" name="duration_min" class="form-control" value="{{values.duration_min}}">
+                    {{> field-error message=errors.duration_min}}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Giá vé (đồng)</label>
+                    <input type="number" name="base_price" class="form-control" value="{{values.base_price}}">
+                    {{> field-error message=errors.base_price}}
+                </div>
+            </div>
+            <div class="form-check mb-3">
+                <input type="checkbox" class="form-check-input" name="is_active" id="is_active" value="1" {{#if values.is_active}}checked{{/if}}>
+                <label class="form-check-label" for="is_active">Đang hoạt động</label>
+            </div>
+            <button class="btn btn-primary">Lưu</button>
+            <a href="/admin/routes" class="btn btn-outline-secondary">Quay lại</a>
+        </form>
+    </div>
+</div>

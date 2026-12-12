@@ -1,0 +1,12 @@
+{{!-- Phân trang: gọi bằng {{> pagination pager=pager}} --}}
+{{#if (gt pager.totalPages 1)}}
+<nav aria-label="Phân trang">
+    <ul class="pagination justify-content-center">
+        {{#if pager.prev}}<li class="page-item"><a class="page-link" href="{{pager.prev}}">&laquo;</a></li>{{/if}}
+        {{#each pager.pages}}
+        <li class="page-item {{#if current}}active{{/if}}"><a class="page-link" href="{{href}}">{{number}}</a></li>
+        {{/each}}
+        {{#if pager.next}}<li class="page-item"><a class="page-link" href="{{pager.next}}">&raquo;</a></li>{{/if}}
+    </ul>
+</nav>
+{{/if}}

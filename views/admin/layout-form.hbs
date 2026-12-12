@@ -1,0 +1,49 @@
+<div class="card shadow-sm" style="max-width: 640px">
+    <div class="card-body">
+        <p class="small text-muted">Ghế được đặt mã tự động: tầng dưới A01, A02..., tầng trên B01, B02... Lối đi tự chia đôi: 4 cột là 2 + 2, 3 cột là 1 + 2. Xe 7 chỗ không có lối đi. Ghế cạnh tài xế nằm ở hàng đầu, hàng cuối là băng ghế dài liền nhau.</p>
+        <form method="post" action="/admin/layouts{{#if values.id}}/{{values.id}}{{/if}}">
+            <div class="mb-3">
+                <label class="form-label">Tên sơ đồ</label>
+                <input name="name" class="form-control" value="{{values.name}}">
+                {{> field-error message=errors.name}}
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Loại ghế</label>
+                <select name="seat_type" class="form-select">
+                    <option {{#if (eq values.seat_type "Ghế ngồi")}}selected{{/if}}>Ghế ngồi</option>
+                    <option {{#if (eq values.seat_type "Limousine")}}selected{{/if}}>Limousine</option>
+                    <option {{#if (eq values.seat_type "Xe 7 chỗ")}}selected{{/if}}>Xe 7 chỗ</option>
+                </select>
+            </div>
+            <div class="row">
+                <div class="col-6 col-md-3 mb-3">
+                    <label class="form-label">Số tầng</label>
+                    <input type="number" name="floors" class="form-control" value="{{values.floors}}">
+                    {{> field-error message=errors.floors}}
+                </div>
+                <div class="col-6 col-md-3 mb-3">
+                    <label class="form-label">Số hàng</label>
+                    <input type="number" name="rows" class="form-control" value="{{values.rows}}">
+                    {{> field-error message=errors.rows}}
+                </div>
+                <div class="col-6 col-md-3 mb-3">
+                    <label class="form-label">Số cột (mỗi hàng)</label>
+                    <input type="number" name="cols" class="form-control" value="{{values.cols}}">
+                    {{> field-error message=errors.cols}}
+                </div>
+                <div class="col-6 col-md-3 mb-3">
+                    <label class="form-label">Ghế cạnh tài xế</label>
+                    <input type="number" name="front_seats" class="form-control" value="{{values.front_seats}}">
+                    {{> field-error message=errors.front_seats}}
+                </div>
+                <div class="col-6 col-md-3 mb-3">
+                    <label class="form-label">Số chỗ hàng cuối</label>
+                    <input type="number" name="back_seats" class="form-control" value="{{values.back_seats}}">
+                    {{> field-error message=errors.back_seats}}
+                </div>
+            </div>
+            <button class="btn btn-primary">Lưu</button>
+            <a href="/admin/layouts" class="btn btn-outline-secondary">Quay lại</a>
+        </form>
+    </div>
+</div>

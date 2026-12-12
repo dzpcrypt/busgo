@@ -1,0 +1,9 @@
+<h1 class="text-3xl font-bold">Câu hỏi thường gặp</h1>
+<div class="mt-6 space-y-3">
+    {{#each faqs}}
+    <details class="group rounded-xl bg-white p-5 shadow-sm">
+        <summary class="cursor-pointer font-semibold group-open:text-orange-600">{{question}}</summary>
+        <p class="mt-2 text-sm text-slate-600">{{answer}}</p>
+    </details>
+    {{/each}}
+</div>

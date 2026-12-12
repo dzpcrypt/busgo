@@ -1,0 +1,22 @@
+<div class="card shadow-sm" style="max-width: 760px">
+    <div class="card-body">
+        <form method="post" action="/admin/policies{{#if values.id}}/{{values.id}}{{/if}}">
+            <div class="mb-3">
+                <label class="form-label">Đường dẫn (ví dụ huy-ve)</label>
+                <input name="slug" class="form-control" value="{{values.slug}}">
+                {{> field-error message=errors.slug}}
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Tiêu đề</label>
+                <input name="title" class="form-control" value="{{values.title}}">
+                {{> field-error message=errors.title}}
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Nội dung (các đoạn cách nhau một dòng trống)</label>
+                <textarea name="content" class="form-control" rows="10">{{values.content}}</textarea>
+            </div>
+            <button class="btn btn-primary">Lưu</button>
+            <a href="/admin/policies" class="btn btn-outline-secondary">Quay lại</a>
+        </form>
+    </div>
+</div>

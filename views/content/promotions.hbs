@@ -1,0 +1,20 @@
+<div class="container py-4">
+    <h1 class="h3 mb-4">Khuyến mãi đang áp dụng</h1>
+    <div class="row g-3">
+        {{#each promotions}}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-warning shadow-sm">
+                <div class="card-body">
+                    <span class="badge text-bg-warning fs-6 mb-2">{{code}}</span>
+                    <h2 class="h6">{{title}}</h2>
+                    <p class="small text-muted mb-0">Giảm {{discount_percent}}%, tối đa {{money max_discount}}<br>
+                        Áp dụng đến {{date end_date}}</p>
+                </div>
+            </div>
+        </div>
+        {{else}}
+        <p class="text-muted">Hiện chưa có khuyến mãi.</p>
+        {{/each}}
+    </div>
+    <p class="small text-muted mt-3">Nhập mã ở bước "Thông tin hành khách" khi đặt vé.</p>
+</div>

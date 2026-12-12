@@ -1,0 +1,66 @@
+NGUỒN ẢNH (public/imgs)
+Các ảnh dưới đây lấy từ Wikimedia Commons, đã thu nhỏ và cắt khung 4:3.
+Giấy phép CC BY / CC BY-SA yêu cầu ghi tên tác giả và giấy phép như sau.
+
+cities/ho-chi-minh.jpg
+  Ảnh gốc: Ho Chi Minh City Skyline at Night.jpg
+  Tác giả: Tran Van Ngoc
+  Giấy phép: CC0
+  Link: https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_City_Skyline_at_Night.jpg
+
+cities/ha-noi.jpg
+  Ảnh gốc: Hoan Kiem Lake - Hanoi, Vietnam - DSC03687.JPG
+  Tác giả: Daderot
+  Giấy phép: CC0
+  Link: https://commons.wikimedia.org/wiki/File:Hoan_Kiem_Lake_-_Hanoi,_Vietnam_-_DSC03687.JPG
+
+cities/da-nang.jpg
+  Ảnh gốc: Da Nang Dragon Bridge.jpg
+  Tác giả: Person-with-No Name
+  Giấy phép: CC BY 2.0
+  Link: https://commons.wikimedia.org/wiki/File:Da_Nang_Dragon_Bridge.jpg
+
+cities/can-tho.jpg
+  Ảnh gốc: Cai Rang Floating Market 1.jpg
+  Tác giả: Christophe95
+  Giấy phép: CC BY-SA 4.0
+  Link: https://commons.wikimedia.org/wiki/File:Cai_Rang_Floating_Market_1.jpg
+
+cities/hai-phong.jpg
+  Ảnh gốc: Đường chân trời Hải Phòng nhìn từ Bắc sông Cấm.jpg
+  Tác giả: HP1992
+  Giấy phép: CC BY-SA 4.0
+  Link: https://commons.wikimedia.org/wiki/File:%C4%90%C6%B0%E1%BB%9Dng_ch%C3%A2n_tr%E1%BB%9Di_H%E1%BA%A3i_Ph%C3%B2ng_nh%C3%ACn_t%E1%BB%AB_B%E1%BA%AFc_s%C3%B4ng_C%E1%BA%A5m.jpg
+
+cities/da-lat.jpg
+  Ảnh gốc: Da Lat - Xuan Huong Lake.jpg
+  Tác giả: P. Hughes
+  Giấy phép: CC BY 4.0
+  Link: https://commons.wikimedia.org/wiki/File:Da_Lat_-_Xuan_Huong_Lake.jpg
+
+cities/nha-trang.jpg
+  Ảnh gốc: Nha Trang Beach 10.jpg
+  Tác giả: Christophe95
+  Giấy phép: CC BY-SA 4.0
+  Link: https://commons.wikimedia.org/wiki/File:Nha_Trang_Beach_10.jpg
+
+cities/vung-tau.jpg
+  Ảnh gốc: Bai Truoc Vung Tau.jpg
+  Tác giả: NDTK08
+  Giấy phép: CC BY 4.0
+  Link: https://commons.wikimedia.org/wiki/File:Bai_Truoc_Vung_Tau.jpg
+
+cities/hue.jpg
+  Ảnh gốc: Vietnam, Hue, Imperial City of Hue, Gate.jpg
+  Tác giả: Vyacheslav Argenberg
+  Giấy phép: CC BY 4.0
+  Link: https://commons.wikimedia.org/wiki/File:Vietnam,_Hue,_Imperial_City_of_Hue,_Gate.jpg
+
+news-1.jpg
+  Ảnh gốc: Dragon Bridge, Da Nang, 2026 04 30 Reunification Day anniversary.jpg
+  Tác giả: Shenzybaby
+  Giấy phép: CC0
+  Link: https://commons.wikimedia.org/wiki/File:Dragon_Bridge,_Da_Nang,_2026_04_30_Reunification_Day_anniversary.jpg
+
+home/chon-ghe.jpg, home/ve-qr.jpg, home/huy-ve.jpg, home/ho-tro.jpg, news-2.jpg, news-3.jpg: hình minh họa nhóm tự vẽ (không lấy từ nguồn ngoài).
+cover.jpg: ảnh bìa có sẵn từ trước.

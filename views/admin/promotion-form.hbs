@@ -1,0 +1,43 @@
+<div class="card shadow-sm" style="max-width: 640px">
+    <div class="card-body">
+        <form method="post" action="/admin/promotions{{#if values.id}}/{{values.id}}{{/if}}">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Mã</label>
+                    <input name="code" class="form-control text-uppercase" value="{{values.code}}">
+                    {{> field-error message=errors.code}}
+                </div>
+                <div class="col-md-8 mb-3">
+                    <label class="form-label">Tên chương trình</label>
+                    <input name="title" class="form-control" value="{{values.title}}">
+                    {{> field-error message=errors.title}}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Giảm (%)</label>
+                    <input type="number" name="discount_percent" class="form-control" value="{{values.discount_percent}}">
+                    {{> field-error message=errors.discount_percent}}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Giảm tối đa (đồng)</label>
+                    <input type="number" name="max_discount" class="form-control" value="{{values.max_discount}}">
+                    {{> field-error message=errors.max_discount}}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Từ ngày</label>
+                    <input type="date" name="start_date" class="form-control" value="{{values.start_date}}">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Đến ngày</label>
+                    <input type="date" name="end_date" class="form-control" value="{{values.end_date}}">
+                    {{> field-error message=errors.end_date}}
+                </div>
+            </div>
+            <div class="form-check mb-3">
+                <input type="checkbox" class="form-check-input" name="is_active" id="is_active" value="1" {{#if values.is_active}}checked{{/if}}>
+                <label class="form-check-label" for="is_active">Đang áp dụng</label>
+            </div>
+            <button class="btn btn-primary">Lưu</button>
+            <a href="/admin/promotions" class="btn btn-outline-secondary">Quay lại</a>
+        </form>
+    </div>
+</div>

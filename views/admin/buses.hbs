@@ -1,0 +1,15 @@
+<a href="/admin/buses/new" class="btn btn-primary mb-3"><i class="bi bi-plus-lg"></i> Thêm xe</a>
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white shadow-sm">
+        <thead class="table-light"><tr><th>#</th><th>Biển số</th><th>Sơ đồ ghế</th><th>Số ghế</th><th>Tiện ích</th><th>Hoạt động</th><th></th></tr></thead>
+        <tbody>
+            {{#each buses}}
+            <tr>
+                <td>{{id}}</td><td>{{plate}}</td><td>{{layout_name}}</td><td>{{seat_count}}</td><td>{{amenities}}</td>
+                <td>{{#if is_active}}✔{{else}}—{{/if}}</td>
+                <td class="text-end text-nowrap">{{> admin-actions url=(concat "/admin/buses/" id)}}</td>
+            </tr>
+            {{/each}}
+        </tbody>
+    </table>
+</div>

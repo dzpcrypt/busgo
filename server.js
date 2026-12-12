@@ -14,7 +14,7 @@ process.env.TZ = 'Asia/Ho_Chi_Minh';
 const app = express();
 const port = process.env.PORT || 3000;
 
-// Cấu hình Handlebars (giống bài tuần 09)
+// Cấu hình Handlebars
 const hbs = create({
     extname: '.hbs',
     layoutsDir: 'views/layouts/',
