@@ -1,0 +1,48 @@
+# Chạy cả hệ thống: docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped   # Docker Desktop mở lại thì database tự chạy lại
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: busgo
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "5433:5432"     # máy thật kết nối qua cổng 5433 (tránh trùng PostgreSQL cài sẵn)
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d busgo"]
+      interval: 3s
+      retries: 20
+
+  mailpit:              # hộp thư giả để xem email: http://localhost:8025
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: busgo
+      SESSION_SECRET: busgo-docker-secret
+      BASE_URL: http://localhost:3000
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      SEED_ONLY_IF_EMPTY: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+volumes:
+  pgdata:

@@ -1,0 +1,71 @@
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card shadow-sm"><div class="card-body d-flex justify-content-between">
+            <div><div class="text-muted small">Doanh thu</div><div class="fs-5 fw-bold">{{money summary.revenue}}</div></div>
+            <i class="bi bi-cash-coin text-success"></i>
+        </div></div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card shadow-sm"><div class="card-body d-flex justify-content-between">
+            <div><div class="text-muted small">Vé đã bán</div><div class="fs-5 fw-bold">{{summary.tickets}}</div></div>
+            <i class="bi bi-ticket-perforated text-primary"></i>
+        </div></div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card shadow-sm"><div class="card-body d-flex justify-content-between">
+            <div><div class="text-muted small">Chuyến đang mở bán</div><div class="fs-5 fw-bold">{{summary.openTrips}}</div></div>
+            <i class="bi bi-bus-front text-warning"></i>
+        </div></div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card shadow-sm"><div class="card-body d-flex justify-content-between">
+            <div><div class="text-muted small">Khách hàng</div><div class="fs-5 fw-bold">{{summary.customers}}</div></div>
+            <i class="bi bi-people text-danger"></i>
+        </div></div>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-xl-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h6 mb-0">Doanh thu {{days}} ngày gần nhất</h2>
+                    <div class="btn-group btn-group-sm">
+                        {{#each dayOptions}}
+                        <a href="/admin?days={{n}}" class="btn {{#if active}}btn-primary{{else}}btn-outline-primary{{/if}}">{{n}} ngày</a>
+                        {{/each}}
+                    </div>
+                </div>
+                <canvas id="dayChart" height="140"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6">Doanh thu theo tuyến</h2>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Tuyến</th><th class="text-end">Đặt chỗ</th><th class="text-end">Doanh thu</th></tr></thead>
+                    <tbody>
+                        {{#each byRoute}}
+                        <tr><td>{{from_city}} → {{to_city}}</td><td class="text-end">{{bookings}}</td><td class="text-end">{{money revenue}}</td></tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+    // Vẽ biểu đồ cột bằng Chart.js từ dữ liệu server truyền xuống
+    const byDay = {{{json byDay}}};
+    new Chart(document.getElementById('dayChart'), {
+        type: 'bar',
+        data: {
+            labels: byDay.map((d) => d.day),
+            datasets: [{ label: 'Doanh thu (đồng)', data: byDay.map((d) => d.revenue), backgroundColor: '#ea580c' }]
+        },
+        options: { plugins: { legend: { display: false } } }
+    });
+</script>
