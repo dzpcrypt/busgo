@@ -1,0 +1,37 @@
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="small text-muted">Nhập mã vé in dưới mã QR (máy quét QR cầm tay cũng gõ mã vào ô này giống bàn phím).</p>
+                <form id="findForm" class="input-group">
+                    <input id="codeInput" class="form-control text-uppercase" placeholder="Mã vé, VD: ABCD2345" required autofocus>
+                    <button class="btn btn-primary">Kiểm tra</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div id="result"></div>
+    </div>
+</div>
+<div class="card shadow-sm mt-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h6 mb-0">Đã soát hôm nay ({{checkedIn.length}} vé)</h2>
+            <a href="/admin/checkin" class="btn btn-sm btn-outline-secondary">Tải lại</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead class="table-light"><tr><th>Giờ soát</th><th>Mã vé</th><th>Ghế</th><th>Hành khách</th><th>Chuyến</th></tr></thead>
+                <tbody>
+                    {{#each checkedIn}}
+                    <tr><td>{{time checked_in_at}}</td><td>{{code}}</td><td>{{seat_code}}</td><td>{{passenger_name}}</td><td>{{from_city}} → {{to_city}}</td></tr>
+                    {{else}}
+                    <tr><td colspan="5" class="text-muted text-center">Chưa soát vé nào hôm nay</td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="/js/checkin.js"></script>

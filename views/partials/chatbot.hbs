@@ -1,0 +1,17 @@
+{{!-- TV5 - Trợ lý ảo: nút tròn góc phải, bấm vào mở khung chat --}}
+<button id="chatToggle" class="btn btn-brand rounded-circle shadow chat-toggle" title="Trợ lý BusGo">
+    <i class="bi bi-chat-dots fs-4"></i>
+</button>
+<div id="chatBox" class="card shadow chat-box d-none">
+    <div class="card-header bg-brand text-white d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-robot"></i> Trợ lý BusGo</span>
+        <button id="chatClose" class="btn-close btn-close-white"></button>
+    </div>
+    <div id="chatMessages" class="card-body chat-messages">
+        <div class="chat-msg bot">Xin chào! Bạn cần hỗ trợ gì? Gọi tổng đài 1800 1234 hoặc Zalo 0909 123 456 để được hỗ trợ nhanh nhất.</div>
+    </div>
+    <form id="chatForm" class="card-footer d-flex gap-2">
+        <input id="chatInput" class="form-control" placeholder="Nhập câu hỏi..." autocomplete="off" required>
+        <button class="btn btn-brand"><i class="bi bi-send"></i></button>
+    </form>
+</div>

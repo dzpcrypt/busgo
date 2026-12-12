@@ -1,0 +1,51 @@
+<div class="container py-4" style="max-width: 860px">
+    <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+        <a href="/booking/{{booking.code}}">&larr; Chi tiết đặt chỗ</a>
+        <button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> In vé</button>
+    </div>
+    {{#if countdown}}
+    <div class="alert alert-info no-print">
+        <i class="bi bi-clock"></i> Còn <b>{{countdown}}</b> nữa xe khởi hành.
+        Vui lòng có mặt tại điểm đón trước 30 phút và đưa mã QR cho nhân viên soát vé.
+    </div>
+    {{/if}}
+    {{#each tickets}}
+    {{!-- Mỗi ghế là một tấm vé: phần chính bên trái, cuống vé có mã QR bên phải --}}
+    <div class="bus-ticket mb-4">
+        <div class="ticket-main">
+            <div class="ticket-head">
+                <span class="fw-bold fs-5"><i class="bi bi-bus-front"></i> BusGo</span>
+                <span class="small text-uppercase">Vé xe khách</span>
+                <span class="badge text-bg-{{statusColor status}} ms-auto">{{statusText status}}</span>
+            </div>
+            <div class="p-3 p-md-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div>
+                        <div class="ticket-label">Nơi đi</div>
+                        <div class="fs-5 fw-bold">{{../booking.from_city}}</div>
+                    </div>
+                    <div class="ticket-arrow flex-fill"><i class="bi bi-bus-front"></i></div>
+                    <div class="text-end">
+                        <div class="ticket-label">Nơi đến</div>
+                        <div class="fs-5 fw-bold">{{../booking.to_city}}</div>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6 col-md-4"><div class="ticket-label">Khởi hành</div><b>{{datetime ../booking.depart_at}}</b></div>
+                    <div class="col-6 col-md-4"><div class="ticket-label">Hành khách</div><b>{{passenger_name}}</b></div>
+                    <div class="col-6 col-md-4"><div class="ticket-label">Biển số xe</div><b>{{../booking.plate}}</b></div>
+                    <div class="col-6 col-md-8"><div class="ticket-label">Điểm đón</div><b>{{../booking.pickup_name}}</b></div>
+                    <div class="col-6 col-md-4"><div class="ticket-label">Mã đặt chỗ</div><b>{{../booking.code}}</b></div>
+                </div>
+            </div>
+        </div>
+        <div class="ticket-stub">
+            <div class="ticket-label">Ghế</div>
+            <div class="ticket-seat">{{seat_code}}</div>
+            <img src="{{qr}}" alt="QR {{code}}" width="130" height="130" class="bg-white p-1 rounded">
+            <div class="fw-bold mt-1 small">{{code}}</div>
+        </div>
+    </div>
+    {{/each}}
+    <p class="small text-muted">Đưa mã QR cho nhân viên khi lên xe. Vui lòng có mặt trước giờ khởi hành 30 phút.</p>
+</div>
