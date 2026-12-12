@@ -1,0 +1,74 @@
+<div class="container py-4">
+    <a href="/trips/search?from={{trip.from_city}}&to={{trip.to_city}}&date={{inputDate trip.depart_at}}" class="small">&larr; Quay lại kết quả</a>
+    <div class="row g-4 mt-1">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h1 class="h4">{{trip.from_city}} <i class="bi bi-arrow-right"></i> {{trip.to_city}}</h1>
+                    <span class="badge text-bg-{{statusColor trip.status}}">{{statusText trip.status}}</span>
+                    <table class="table mt-3 mb-0">
+                        <tr><th style="width: 35%">Khởi hành</th><td>{{datetime trip.depart_at}} - {{trip.from_name}}</td></tr>
+                        <tr><th>Dự kiến đến</th><td>{{datetime trip.arrive_at}} - {{trip.to_name}}</td></tr>
+                        <tr><th>Quãng đường</th><td>{{trip.distance_km}} km ({{duration trip.duration_min}})</td></tr>
+                        <tr><th>Xe</th><td>{{trip.layout_name}} - biển số {{trip.plate}}</td></tr>
+                        <tr><th>Tiện ích</th><td>{{trip.amenities}}</td></tr>
+                        <tr><th>Còn trống</th><td>
+                            {{trip.seats_left}} / {{trip.total_seats}} chỗ
+                            {{#if trip.almostFull}}<span class="badge text-bg-danger ms-1">Sắp hết chỗ</span>{{/if}}
+                            <div class="progress mt-1" style="height: 6px" title="Đã đặt {{trip.percent}}%">
+                                <div class="progress-bar bg-warning" style="width: {{trip.percent}}%"></div>
+                            </div>
+                        </td></tr>
+                    </table>
+                </div>
+            </div>
+            <div class="row g-3 mt-1">
+                <div class="col-md-6">
+                    <div class="card h-100"><div class="card-body">
+                        <h2 class="h6"><i class="bi bi-geo-alt text-success"></i> Điểm đón</h2>
+                        <ul class="small mb-0">{{#each pickups}}<li>{{name}} - {{address}}</li>{{/each}}</ul>
+                    </div></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100"><div class="card-body">
+                        <h2 class="h6"><i class="bi bi-geo-alt-fill text-danger"></i> Điểm trả</h2>
+                        <ul class="small mb-0">{{#each dropoffs}}<li>{{name}} - {{address}}</li>{{/each}}</ul>
+                    </div></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="fs-3 fw-bold text-brand">{{money trip.price}}</div>
+                    <div class="small text-muted mb-3">mỗi ghế</div>
+                    {{#if canBook}}
+                    <a href="/trips/{{trip.id}}/seats" class="btn btn-brand w-100">Chọn ghế</a>
+                    {{else}}
+                    <button class="btn btn-secondary w-100" disabled>Không thể đặt chuyến này</button>
+                    {{/if}}
+                    <ul class="small text-muted mt-3 mb-0">
+                        <li>Giữ ghế 10 phút để thanh toán</li>
+                        <li>Hủy trước 24 giờ hoàn 90%</li>
+                        <li>Nhà xe hủy chuyến hoàn 100%</li>
+                    </ul>
+                </div>
+            </div>
+            {{#if otherTrips.length}}
+            <div class="card shadow-sm mt-3">
+                <div class="card-body">
+                    <h2 class="h6">Chuyến khác trong ngày</h2>
+                    <div class="list-group list-group-flush">
+                        {{#each otherTrips}}
+                        <a href="/trips/{{id}}" class="list-group-item list-group-item-action d-flex justify-content-between px-0">
+                            <span><b>{{time depart_at}}</b> <span class="small text-muted">{{seat_type}}</span></span>
+                            <span class="small">{{seats_left}} chỗ · {{money price}}</span>
+                        </a>
+                        {{/each}}
+                    </div>
+                </div>
+            </div>
+            {{/if}}
+        </div>
+    </div>
+</div>

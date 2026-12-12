@@ -1,0 +1,80 @@
+<div class="bg-body-tertiary border-bottom py-3">
+    <div class="container">{{> search-form}}</div>
+</div>
+<div class="container py-4">
+    <div class="row g-4">
+        {{!-- Bộ lọc: đổi lựa chọn thì search.js lọc lại danh sách, không tải lại trang --}}
+        <div class="col-lg-3">
+            <form id="filters" class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h2 class="h6 mb-0">Bộ lọc</h2>
+                        <button type="reset" class="btn btn-link btn-sm text-brand p-0">Xóa lọc</button>
+                    </div>
+                    <hr>
+                    <div class="fw-semibold small mb-2">Giờ đi</div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" name="slot" value="early" id="s1"><label class="form-check-label small" for="s1">Sáng sớm (00:00 - 06:00)</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" name="slot" value="morning" id="s2"><label class="form-check-label small" for="s2">Buổi sáng (06:00 - 12:00)</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" name="slot" value="afternoon" id="s3"><label class="form-check-label small" for="s3">Buổi chiều (12:00 - 18:00)</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" name="slot" value="evening" id="s4"><label class="form-check-label small" for="s4">Buổi tối (18:00 - 24:00)</label></div>
+                    <hr>
+                    <div class="fw-semibold small mb-2">Loại xe</div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" name="type" value="Ghế ngồi" id="t1"><label class="form-check-label small" for="t1">Xe khách 28 chỗ</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" name="type" value="Limousine" id="t2"><label class="form-check-label small" for="t2">Limousine</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" name="type" value="Xe 7 chỗ" id="t3"><label class="form-check-label small" for="t3">Xe 7 chỗ</label></div>
+                    <hr>
+                    <div class="fw-semibold small mb-2">Khoảng giá (đ)</div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <input type="number" name="minPrice" class="form-control form-control-sm" placeholder="Từ" min="0" step="10000">
+                        <span>-</span>
+                        <input type="number" name="maxPrice" class="form-control form-control-sm" placeholder="Đến" min="0" step="10000">
+                    </div>
+                    <hr>
+                    <div class="fw-semibold small mb-2">Số chỗ trống ít nhất</div>
+                    <input type="number" name="minSeats" class="form-control form-control-sm" value="1" min="1" max="6">
+                </div>
+            </form>
+        </div>
+
+        <div class="col-lg-9">
+            <h1 class="h4 mb-1">{{#if from}}Vé xe {{from}} đi {{to}}{{else}}Tìm chuyến xe{{/if}}</h1>
+            <p id="resultCount" class="text-muted small mb-3"></p>
+
+            {{!-- Tóm tắt tuyến: search.js điền số liệu --}}
+            <div id="routeSummary" class="row g-0 border rounded-3 overflow-hidden mb-3 d-none">
+                <div class="col-6 col-md-3 p-2 px-3 border-end"><div class="small text-muted">Giá vé</div><div class="fw-semibold" id="sumPrice"></div></div>
+                <div class="col-6 col-md-3 p-2 px-3 border-end"><div class="small text-muted">Số chuyến</div><div class="fw-semibold" id="sumCount"></div></div>
+                <div class="col-6 col-md-3 p-2 px-3 border-end"><div class="small text-muted">Quãng đường</div><div class="fw-semibold" id="sumDistance"></div></div>
+                <div class="col-6 col-md-3 p-2 px-3"><div class="small text-muted">Thời gian đi</div><div class="fw-semibold" id="sumDuration"></div></div>
+            </div>
+
+            {{!-- Dải chọn ngày --}}
+            <div class="d-flex gap-2 overflow-auto mb-3">
+                {{#each days}}
+                <a href="/trips/search?from={{../from}}&to={{../to}}&date={{value}}"
+                    class="btn text-center lh-sm px-3 {{#if active}}btn-brand{{else}}btn-outline-secondary{{/if}}">
+                    <span class="small">{{dow}}</span><br><b>{{label}}</b>
+                </a>
+                {{/each}}
+            </div>
+
+            {{!-- Sắp xếp --}}
+            <div class="d-flex flex-wrap gap-2 align-items-center mb-3 small" id="sortBar">
+                <span class="text-muted">Sắp xếp:</span>
+                <button type="button" class="btn btn-sm rounded-pill btn-brand" data-sort="time">Giờ đi sớm nhất</button>
+                <button type="button" class="btn btn-sm rounded-pill btn-outline-secondary" data-sort="price">Giá thấp nhất</button>
+                <button type="button" class="btn btn-sm rounded-pill btn-outline-secondary" data-sort="seats">Nhiều chỗ trống</button>
+                <button type="button" class="btn btn-sm rounded-pill btn-outline-secondary" data-sort="arrive">Giờ đến sớm nhất</button>
+            </div>
+
+            <div id="results"></div>
+        </div>
+    </div>
+</div>
+<script>
+    // Điều kiện tìm kiếm lấy từ server
+    const SEARCH = { from: {{{json from}}}, to: {{{json to}}}, date: {{{json date}}} };
+    const MAX_SEATS = {{maxSeats}};
+</script>
+<script src="/js/seat-draw.js"></script>
+<script src="/js/search.js"></script>
