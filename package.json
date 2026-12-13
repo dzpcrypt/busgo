@@ -9,7 +9,8 @@
     "dev": "nodemon server.js",
     "migrate": "knex migrate:latest",
     "seed": "knex seed:run",
-    "setup": "knex migrate:latest && knex seed:run"
+    "setup": "knex migrate:latest && knex seed:run",
+    "test": "node --test"
   },
   "license": "ISC",
   "dependencies": {

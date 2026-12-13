@@ -1,0 +1,41 @@
+{{!-- TV5 - Danh sách hành khách của một chuyến (in ra cho tài xế/phụ xe) --}}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <div class="fw-semibold">{{trip.from_city}} → {{trip.to_city}}</div>
+        <div class="small text-muted">Khởi hành {{datetime trip.depart_at}} · Xe {{trip.plate}} · Đã bán {{trip.sold}}/{{trip.seats}} · Đã lên xe {{trip.checked}}</div>
+    </div>
+    <div class="d-print-none">
+        <a href="/admin/passengers?day={{backDay}}" class="btn btn-sm btn-outline-secondary">Quay lại</a>
+        <button class="btn btn-sm btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> In danh sách</button>
+    </div>
+</div>
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Ghế</th><th>Hành khách</th><th>Điện thoại</th><th>Điểm đón</th><th>Mã đặt chỗ</th><th>Mã vé</th><th>Trạng thái</th></tr>
+            </thead>
+            <tbody>
+                {{#each passengers}}
+                <tr>
+                    <td class="fw-semibold">{{seat_code}}</td>
+                    <td>{{passenger_name}}</td>
+                    <td>{{contact_phone}}</td>
+                    <td>{{pickup_name}}</td>
+                    <td>{{booking_code}}</td>
+                    <td>{{code}}</td>
+                    <td>
+                        {{#if (eq status 'checked_in')}}
+                        <span class="badge bg-success">Đã lên xe {{time checked_in_at}}</span>
+                        {{else}}
+                        <span class="badge bg-secondary">Chưa lên xe</span>
+                        {{/if}}
+                    </td>
+                </tr>
+                {{else}}
+                <tr><td colspan="7" class="text-center text-muted">Chuyến chưa có hành khách</td></tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+</div>
