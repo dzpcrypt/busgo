@@ -1,12 +1,13 @@
 <a href="/admin/routes/new" class="btn btn-primary mb-3"><i class="bi bi-plus-lg"></i> Thêm tuyến</a>
 <div class="table-responsive">
     <table class="table table-hover align-middle bg-white shadow-sm">
-        <thead class="table-light"><tr><th>#</th><th>Bến đi</th><th>Bến đến</th><th>Km</th><th>Thời gian</th><th>Giá vé</th><th>Hoạt động</th><th></th></tr></thead>
+        <thead class="table-light"><tr><th>#</th><th>Bến đi</th><th>Bến đến</th><th>Km</th><th>Thời gian</th><th>Giá vé</th><th>Điểm dừng</th><th>Hoạt động</th><th></th></tr></thead>
         <tbody>
             {{#each routes}}
             <tr>
                 <td>{{id}}</td><td>{{from_name}}</td><td>{{to_name}}</td><td>{{distance_km}}</td>
                 <td>{{duration duration_min}}</td><td>{{money base_price}}</td>
+                <td><a href="/admin/routes/{{id}}/stops" class="btn btn-sm btn-outline-secondary">{{stop_count}} điểm</a></td>
                 <td>{{#if is_active}}✔{{else}}—{{/if}}</td>
                 <td class="text-end text-nowrap">{{> admin-actions url=(concat "/admin/routes/" id)}}</td>
             </tr>

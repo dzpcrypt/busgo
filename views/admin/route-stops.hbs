@@ -1,0 +1,49 @@
+<a href="/admin/routes" class="small">&larr; Danh sách tuyến</a>
+<div class="row g-4 mt-1">
+    <div class="col-lg-7">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle bg-white shadow-sm">
+                <thead class="table-light"><tr><th>Sau khi xuất bến</th><th>Bến dừng</th><th>Thành phố</th><th></th></tr></thead>
+                <tbody>
+                    {{#each stops}}
+                    <tr>
+                        <td>{{duration minutes_from_start}}</td>
+                        <td>{{station_name}}<div class="small text-muted">{{address}}</div></td>
+                        <td>{{city}}</td>
+                        <td class="text-end">
+                            <form method="post" action="/admin/routes/{{../route.id}}/stops/{{id}}/delete" onsubmit="return confirm('Xóa điểm dừng này?')">
+                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="4" class="text-center text-muted">Tuyến chưa có điểm dừng. Cần ít nhất 1 điểm dừng để mở bán chuyến.</td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h6">Thêm điểm dừng</h2>
+                <form method="post" action="/admin/routes/{{route.id}}/stops">
+                    <div class="mb-3">
+                        <label class="form-label">Bến dừng</label>
+                        <select name="station_id" class="form-select">
+                            <option value="">-- Chọn --</option>
+                            {{#each stations}}<option value="{{id}}" {{#if (eq id ../values.station_id)}}selected{{/if}}>{{name}} ({{city}})</option>{{/each}}
+                        </select>
+                        {{> field-error message=errors.station_id}}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Số phút sau khi xuất bến</label>
+                        <input type="number" name="minutes_from_start" class="form-control" value="{{values.minutes_from_start}}" min="1" max="{{route.duration_min}}">
+                        {{> field-error message=errors.minutes_from_start}}
+                    </div>
+                    <button class="btn btn-primary w-100">Thêm</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

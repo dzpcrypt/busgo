@@ -7,9 +7,9 @@
 
 /* Trang chủ */
 .hero {
-    background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.35)), url("/imgs/cover.jpg") center / cover no-repeat;
+    background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.35)), url("/imgs/cover.jpg") center top / cover no-repeat;
     color: #fff;
-    min-height: 480px;
+    min-height: 560px;
 }
 .search-card { border: 0; border-radius: 1rem; }
 .card-hover { transition: transform .15s, box-shadow .15s; }

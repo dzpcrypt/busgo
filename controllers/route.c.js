@@ -54,3 +54,38 @@ export const updateRoute = async (req, res) => {
 export const deleteRoute = async (req, res) => {
     await deleteAndRedirect(req, res, () => routeM.delete(int(req.params.id)), '/admin/routes');
 };
+
+// ===== Điểm dừng của tuyến =====
+const renderStops = async (res, route, values, errors, status = 200) => {
+    const stops = await routeM.stops(route.id);
+    const stations = await stationM.all();
+    const from = stations.find((s) => s.id === route.from_station_id);
+    const to = stations.find((s) => s.id === route.to_station_id);
+    res.status(status).render('admin/route-stops', {
+        layout: 'admin', title: `Điểm dừng: ${from.name} → ${to.name}`, route, stops, stations, values, errors
+    });
+};
+
+export const listStops = async (req, res, next) => {
+    const route = await routeM.one(int(req.params.id));
+    if (!route) return next();
+    await renderStops(res, route, {}, {});
+};
+
+export const createStop = async (req, res, next) => {
+    const route = await routeM.one(int(req.params.id));
+    if (!route) return next();
+    const values = { station_id: int(req.body.station_id), minutes_from_start: int(req.body.minutes_from_start) };
+    const errors = routeM.validateStop(values, route, await routeM.stops(route.id));
+    if (hasErrors(errors)) return renderStops(res, route, values, errors, 422);
+    await routeM.addStop({ route_id: route.id, ...values });
+    req.session.flash = { type: 'success', message: 'Đã thêm điểm dừng' };
+    res.redirect(303, `/admin/routes/${route.id}/stops`);
+};
+
+export const deleteStop = async (req, res) => {
+    const routeId = int(req.params.id);
+    await routeM.deleteStop(routeId, int(req.params.stopId));
+    req.session.flash = { type: 'success', message: 'Đã xóa điểm dừng' };
+    res.redirect(303, `/admin/routes/${routeId}/stops`);
+};

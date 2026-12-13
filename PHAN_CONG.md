@@ -9,7 +9,7 @@ Dùng chung cả nhóm: `server.js`, `knexfile.js`, `models/db.js`, `middlewares
 | TV2 | Lương Tiểu Long | 2403700206 | Danh mục vận hành, nội dung, trang tĩnh Tailwind, giao diện quản trị |
 | TV3 | Nguyễn Đức Thành Tài | 2403700336 | Lịch chạy, tìm chuyến, giao diện khách hàng |
 | TV4 | Trần Quang Khải | 2403700213 | Chọn ghế, đặt vé, thanh toán, tra cứu, hủy vé, dữ liệu mẫu |
-| TV5 | Cao Tài Lộc | (bổ sung) | Vé điện tử QR, email, soát vé, thống kê, trợ lý ảo, Docker |
+| TV5 | Cao Tài Lộc | 2403700208 | Vé điện tử QR, email, soát vé, thống kê, trợ lý ảo, Docker |
 
 ---
 
@@ -29,6 +29,9 @@ Dùng chung cả nhóm: `server.js`, `knexfile.js`, `models/db.js`, `middlewares
 
 Ghi chú kỹ thuật: bcrypt băm mật khẩu; token ngẫu nhiên bằng `crypto.randomBytes` cho xác thực email và quên mật khẩu (hiệu lực 1 giờ);
 `req.session.regenerate` khi đăng nhập; 3 vai trò customer / staff / admin và khách vãng lai (chưa đăng nhập).
+
+Bổ sung bảo mật: `middlewares/security.mw.js` (header chống nhúng trang, chặn form POST gửi từ trang web khác bằng cách so `Origin` với `Host`);
+cookie phiên `httpOnly`, `sameSite: 'lax'`; nhập sai mật khẩu 5 lần thì khóa đăng nhập 5 phút.
 
 ## TV2 - Lương Tiểu Long: Danh mục, nội dung, trang tĩnh
 
@@ -53,6 +56,10 @@ Ghi chú kỹ thuật: model có hàm `validate` trả về object lỗi, sai th
 đúng thì lưu, gán flash rồi `redirect(303)` (mẫu PRG); xóa bản ghi đang được dùng sẽ bị lỗi khóa ngoại `23503` nên báo người dùng;
 sơ đồ ghế = số tầng × số hàng × số cột, ghế mã A01... (tầng dưới), B01... (tầng trên).
 
+Bổ sung: bảng `route_stops` (`db/migrations/006_tv2_route_stops.js`), trang `/admin/routes/:id/stops` thêm/xóa điểm dừng của tuyến
+(điểm dừng khác bến đầu/cuối, không trùng, số phút phải nằm trong thời gian chạy của tuyến);
+ô chọn điểm đi/đến chỉ liệt kê thành phố là đầu/cuối của tuyến đang chạy (bến dừng dọc đường không hiện).
+
 ## TV3 - Nguyễn Đức Thành Tài: Lịch chạy và tìm chuyến
 
 | Phần | File |
@@ -71,6 +78,9 @@ sơ đồ ghế = số tầng × số hàng × số cột, ghế mã A01... (t�
 Ghi chú kỹ thuật: vòng đời chuyến Lên lịch → Mở bán → Đã xuất bến → Hoàn thành, hoặc Hủy; hủy chuyến thì hủy luôn đặt chỗ trong cùng transaction;
 một xe không chạy 2 chuyến chồng giờ (`busIsBusy`); `server.js` mỗi phút tự chuyển trạng thái chuyến đến giờ.
 
+Bổ sung: ô chọn điểm đi/đến có gợi ý (`public/js/autocomplete.js`: bấm vào hiện đủ danh sách, gõ thì lọc, gõ không dấu vẫn ra); trang chi tiết chuyến hiện lộ trình điểm dừng;
+chỉ mở bán chuyến khi đã có xe và tuyến có điểm dừng; sơ đồ ghế mở trong trang tìm chuyến tự cập nhật mỗi 5 giây.
+
 ## TV4 - Trần Quang Khải: Đặt vé và thanh toán
 
 | Phần | File |
@@ -88,6 +98,8 @@ một xe không chạy 2 chuyến chồng giờ (`busIsBusy`); `server.js` mỗi
 
 Ghi chú kỹ thuật: vòng đời đặt chỗ Chờ thanh toán → Đã thanh toán / Hết hạn / Đã hủy; giữ ghế dùng transaction của Knex; chống bán trùng ghế bằng UNIQUE index
 `(trip_id, seat_code)` chỉ tính vé còn hiệu lực (lỗi `23505`); hết 10 phút thì `expireOld()` nhả ghế; hủy trước 24 giờ hoàn 90%.
+
+Bổ sung: dữ liệu mẫu thêm 7 bến dọc đường và điểm dừng cho mọi tuyến (chiều về tự tính ngược số phút).
 
 ## TV5 - Cao Tài Lộc: Vé điện tử, vận hành, báo cáo, trợ lý ảo
 
@@ -108,3 +120,6 @@ Ghi chú kỹ thuật: mã QR tạo bằng thư viện `qrcode` (ảnh data URL)
 trợ lý ảo trả lời theo từ khóa bằng `if (text.includes(...))` (chính sách hủy vé, hành lý, giữ ghế, khuyến mãi), câu khác thì hướng dẫn gọi tổng đài hoặc Zalo;
 biểu đồ doanh thu: controller cộng tiền theo từng ngày rồi truyền mảng cho Chart.js vẽ;
 docker compose gồm 3 dịch vụ: app, db (PostgreSQL 16), mailpit.
+
+Bổ sung: `/admin/passengers` (chọn ngày → các chuyến → danh sách hành khách, in được); tổng quan thêm biểu đồ số vé bán, tỉ lệ lấp đầy theo ngày và theo tuyến;
+trợ lý ảo tìm chuyến ("Sài Gòn đi Đà Lạt ngày mai") và tra vé (gõ mã đặt chỗ + số điện thoại); kiểm thử tích hợp `tests/integration.test.js` chạy bằng `npm test`.
