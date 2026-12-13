@@ -8,9 +8,13 @@ export default {
     update: async (id, station) => await db('stations').where({ id }).update(station),
     delete: async (id) => await db('stations').where({ id }).del(),
 
-    // Các thành phố có bến đang hoạt động (cho ô chọn điểm đi/đến)
+    // Các thành phố là điểm đầu/cuối của tuyến đang chạy (cho ô chọn điểm đi/đến).
+    // Bến chỉ làm điểm dừng dọc đường (VD: Bảo Lộc) không hiện ở đây.
     cities: async () => {
-        const rows = await db('stations').distinct('city').where('is_active', true).orderBy('city');
+        const rows = await db('routes as r')
+            .join('stations as s', (j) => j.on('s.id', 'r.from_station_id').orOn('s.id', 'r.to_station_id'))
+            .where('r.is_active', true).where('s.is_active', true)
+            .distinct('s.city').orderBy('s.city');
         return rows.map((r) => r.city);
     },
 

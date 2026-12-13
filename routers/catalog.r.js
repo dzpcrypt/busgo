@@ -31,6 +31,9 @@ router.post('/routes', route.createRoute);
 router.get('/routes/:id/edit', route.editRoute);
 router.post('/routes/:id', route.updateRoute);
 router.post('/routes/:id/delete', route.deleteRoute);
+router.get('/routes/:id/stops', route.listStops);
+router.post('/routes/:id/stops', route.createStop);
+router.post('/routes/:id/stops/:stopId/delete', route.deleteStop);
 // Sơ đồ ghế
 router.get('/layouts', bus.listLayouts);
 router.get('/layouts/new', bus.newLayout);

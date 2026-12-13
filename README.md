@@ -8,10 +8,10 @@ BusGo là ứng dụng web đặt vé xe khách: khách tìm chuyến, chọn gh
 
 | Đối tượng | Chức năng |
 |---|---|
-| Khách | Tìm chuyến (lọc, sắp xếp), chọn ghế, giữ ghế 10 phút, áp mã khuyến mãi, thanh toán, vé điện tử QR, tra cứu và hủy vé |
+| Khách | Tìm chuyến (ô chọn điểm đi/đến gõ để lọc, lọc, sắp xếp, ghế cập nhật trực tiếp), xem lộ trình điểm dừng, chọn ghế, giữ ghế 10 phút, áp mã khuyến mãi, thanh toán, vé điện tử QR, tra cứu và hủy vé |
 | Thành viên | Đăng ký, xác thực email, đăng nhập, quên mật khẩu, hồ sơ, lịch sử đặt vé |
-| Nhân viên | Soát vé bằng mã vé, xem danh sách đặt chỗ |
-| Quản trị | Bến xe, điểm đón/trả, tuyến, sơ đồ ghế, xe, lịch chạy, tin tức, khuyến mãi, FAQ, chính sách, người dùng, thống kê doanh thu |
+| Nhân viên | Soát vé bằng mã vé, danh sách hành khách theo chuyến, xem danh sách đặt chỗ |
+| Quản trị | Bến xe, điểm đón/trả, tuyến và điểm dừng, sơ đồ ghế, xe, lịch chạy, tin tức, khuyến mãi, FAQ, chính sách, người dùng, thống kê doanh thu, số vé bán và tỉ lệ lấp đầy theo ngày, theo tuyến |
 
 ## Công nghệ
 
@@ -51,6 +51,7 @@ npm run dev
 | `npm run dev` | Chạy với nodemon |
 | `npm run migrate` | Tạo / cập nhật bảng |
 | `npm run seed` | Nạp lại dữ liệu mẫu |
+| `npm test` | Kiểm thử tích hợp (cần mở web trước) |
 
 ## Biến môi trường
 
@@ -88,10 +89,11 @@ Tra cứu vé: mã `DEMO26`, số điện thoại `0901234567`. Mã khuyến mã
 ├── models/              Truy vấn CSDL (*.m.js)
 ├── controllers/         Xử lý request (*.c.js)
 ├── routers/             Định tuyến (*.r.js)
-├── middlewares/         Xác thực, phân quyền, xử lý lỗi
+├── middlewares/         Xác thực, phân quyền, bảo mật, xử lý lỗi
 ├── utils/               Helper view, form, phân trang, email
 ├── views/               Layout, partial và trang Handlebars
-└── public/              CSS, JavaScript phía trình duyệt, ảnh
+├── public/              CSS, JavaScript phía trình duyệt, ảnh
+└── tests/               Kiểm thử tích hợp (npm test)
 ```
 
 ## Nhóm thực hiện
@@ -102,7 +104,7 @@ Tra cứu vé: mã `DEMO26`, số điện thoại `0901234567`. Mã khuyến mã
 | Lương Tiểu Long | 2403700206 | Danh mục vận hành, nội dung, trang tĩnh, giao diện quản trị |
 | Nguyễn Đức Thành Tài | 2403700336 | Lịch chạy, tìm chuyến, giao diện khách |
 | Trần Quang Khải | 2403700213 | Đặt vé, thanh toán, tra cứu, dữ liệu mẫu |
-| Cao Tài Lộc | | Vé điện tử, soát vé, thống kê, trợ lý ảo, Docker |
+| Cao Tài Lộc | 2403700208 | Vé điện tử, soát vé, thống kê, trợ lý ảo, Docker |
 
 Chi tiết file và đường dẫn của từng phần: [PHAN_CONG.md](PHAN_CONG.md).
 
