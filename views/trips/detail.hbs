@@ -22,6 +22,18 @@
                     </table>
                 </div>
             </div>
+            <div class="card shadow-sm mt-3">
+                <div class="card-body">
+                    <h2 class="h6"><i class="bi bi-signpost-split text-brand"></i> Lộ trình</h2>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-1"><b>{{time trip.depart_at}}</b> - {{trip.from_name}} (xuất bến)</li>
+                        {{#each stops}}
+                        <li class="mb-1"><b>{{time arrive_at}}</b> - {{station_name}}, {{city}} (dừng đón / trả khách)</li>
+                        {{/each}}
+                        <li><b>{{time trip.arrive_at}}</b> - {{trip.to_name}} (đến nơi)</li>
+                    </ul>
+                </div>
+            </div>
             <div class="row g-3 mt-1">
                 <div class="col-md-6">
                     <div class="card h-100"><div class="card-body">

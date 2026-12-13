@@ -54,10 +54,14 @@ export const getTripDetail = async (req, res, next) => {
     const dropoffs = await stationM.pointsOfStation(trip.to_station_id);
     const canBook = trip.status === 'open' && trip.depart_at > new Date() && trip.seats_left > 0;
     const otherTrips = await tripM.sameDay(trip);
+    // Lộ trình: giờ dự kiến tới từng điểm dừng = giờ xuất bến + số phút của điểm dừng
+    const stops = (await routeM.stops(trip.route_id)).map((s) => ({
+        ...s, arrive_at: new Date(trip.depart_at.getTime() + s.minutes_from_start * 60000)
+    }));
     // Phần trăm ghế đã đặt (vẽ thanh tiến độ), còn từ 5 chỗ trở xuống thì báo "Sắp hết chỗ"
     trip.percent = trip.total_seats ? Math.round(trip.booked_seats * 100 / trip.total_seats) : 0;
     trip.almostFull = trip.seats_left > 0 && trip.seats_left <= 5;
-    res.render('trips/detail', { title: `${trip.from_city} → ${trip.to_city}`, trip, pickups, dropoffs, canBook, otherTrips });
+    res.render('trips/detail', { title: `${trip.from_city} → ${trip.to_city}`, trip, pickups, dropoffs, canBook, otherTrips, stops });
 };
 
 // ===== Phía quản trị =====
@@ -150,6 +154,9 @@ export const postTripStatus = async (req, res) => {
         error = 'Không thể chuyển sang trạng thái này';
     } else if (next === 'open' && (!trip.bus_id || trip.depart_at <= new Date())) {
         error = 'Chỉ mở bán chuyến đã có xe và chưa tới giờ chạy';
+    } else if (next === 'open' && (await routeM.stops(trip.route_id)).length === 0) {
+        // Theo vòng đời chuyến: phải có xe và điểm dừng thì mới mở bán
+        error = 'Tuyến chưa có điểm dừng, hãy thêm điểm dừng cho tuyến trước khi mở bán';
     }
     if (error) {
         req.session.flash = { type: 'danger', message: error };
@@ -181,6 +188,8 @@ export const postSchedule = async (req, res) => {
         req.session.flash = { type: 'danger', message: 'Thông tin chưa đúng (giờ chạy viết dạng 07:00, 13:30)' };
         return res.redirect(303, '/admin/trips/schedule');
     }
+    // Chỉ mở bán ngay khi đã chọn xe và tuyến đã có điểm dừng
+    const canOpen = req.body.open && busId && (await routeM.stops(route.id)).length > 0;
     let created = 0;
     let skipped = 0;
     for (let day = from_date; day <= to_date; day = addDays(day, 1)) {
@@ -193,7 +202,7 @@ export const postSchedule = async (req, res) => {
             }
             await tripM.add({
                 route_id: route.id, bus_id: busId, depart_at: departAt, arrive_at: arriveAt,
-                price: route.base_price, status: req.body.open && busId ? 'open' : 'scheduled'
+                price: route.base_price, status: canOpen ? 'open' : 'scheduled'
             });
             created++;
         }
