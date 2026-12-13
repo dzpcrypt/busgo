@@ -29,7 +29,7 @@ export async function seed(knex) {
     }
 
     // Xóa dữ liệu cũ của mọi bảng và đặt lại id về 1
-    await knex.raw(`TRUNCATE tickets, bookings, trips, buses, seat_layouts, routes, pickup_points,
+    await knex.raw(`TRUNCATE tickets, bookings, trips, buses, seat_layouts, route_stops, routes, pickup_points,
         stations, news, promotions, faqs, policies, users RESTART IDENTITY CASCADE`);
 
     // ===== TV1: tài khoản (mật khẩu được băm bằng bcrypt) =====
@@ -55,7 +55,15 @@ export async function seed(knex) {
         { name: 'Bến xe Mỹ Đình', city: 'Hà Nội', address: '20 Phạm Hùng, Nam Từ Liêm' },                       // 8
         { name: 'Bến xe Niệm Nghĩa', city: 'Hải Phòng', address: '264 Trần Nguyên Hãn, Lê Chân' },              // 9
         { name: 'Bến xe Trung tâm Đà Nẵng', city: 'Đà Nẵng', address: '201 Tôn Đức Thắng, Liên Chiểu' },        // 10
-        { name: 'Bến xe phía Nam Huế', city: 'Huế', address: '97 An Dương Vương' }                              // 11
+        { name: 'Bến xe phía Nam Huế', city: 'Huế', address: '97 An Dương Vương' },                             // 11
+        // Các bến dọc đường, dùng làm điểm dừng của tuyến
+        { name: 'Bến xe Bảo Lộc', city: 'Bảo Lộc', address: 'QL20, Phường 2' },                                // 12
+        { name: 'Bến xe Phan Thiết', city: 'Phan Thiết', address: '217 Từ Văn Tư' },                           // 13
+        { name: 'Bến xe Bà Rịa', city: 'Bà Rịa', address: 'QL51, Phước Trung' },                                 // 14
+        { name: 'Bến xe Vĩnh Long', city: 'Vĩnh Long', address: '1E Đinh Tiên Hoàng, Phường 8' },               // 15
+        { name: 'Bến xe Hải Dương', city: 'Hải Dương', address: 'Đường Thanh Niên, Hải Tân' },                  // 16
+        { name: 'Bến xe Phú Lộc', city: 'Huế', address: 'QL1A, thị trấn Phú Lộc' },                             // 17
+        { name: 'Bến xe Vinh', city: 'Vinh', address: '77 Lê Lợi, Hưng Bình' }                                    // 18
     ]);
     // Mỗi bến 2 điểm đón/trả
     const stations = await knex('stations').orderBy('id');
@@ -87,27 +95,33 @@ export async function seed(knex) {
     };
 
     // Tuyến (cả chiều đi và chiều về) và giờ chạy mỗi ngày
-    // [bến đi, bến đến, km, số phút, giá, sơ đồ ghế, các giờ chạy]
+    // [bến đi, bến đến, km, số phút, giá, sơ đồ ghế, các giờ chạy, điểm dừng [bến, số phút sau khi xuất bến]]
     const routeData = [
-        [1, 3, 310, 420, 300000, 1, ['07:00', '13:30', '22:00']],
-        [1, 4, 430, 540, 280000, 1, ['08:00', '20:30']],
-        [1, 5, 100, 150, 180000, 2, ['06:00', '10:00', '15:00']],
-        [2, 6, 170, 210, 250000, 3, ['06:30', '12:00', '17:30']],
-        [8, 9, 120, 150, 200000, 2, ['07:30', '14:00']],
-        [10, 11, 100, 150, 220000, 3, ['08:30', '16:00']],
-        [7, 10, 770, 900, 450000, 1, ['18:00']],
-        [1, 7, 1700, 2100, 950000, 1, ['06:00', '12:00', '21:30']],   // TP.HCM - Hà Nội (35 tiếng)
-        [1, 10, 960, 1080, 550000, 1, ['09:00', '19:00']],             // TP.HCM - Đà Nẵng (18 tiếng)
-        [6, 5, 210, 270, 230000, 2, ['07:00', '14:00']],               // Cần Thơ - Vũng Tàu (limousine)
-        [11, 7, 660, 780, 420000, 1, ['17:00']]                        // Huế - Hà Nội (xe khách, đi đêm)
+        [1, 3, 310, 420, 300000, 1, ['07:00', '13:30', '22:00'], [[12, 240]]],
+        [1, 4, 430, 540, 280000, 1, ['08:00', '20:30'], [[13, 240]]],
+        [1, 5, 100, 150, 180000, 2, ['06:00', '10:00', '15:00'], [[14, 110]]],
+        [2, 6, 170, 210, 250000, 3, ['06:30', '12:00', '17:30'], [[15, 140]]],
+        [8, 9, 120, 150, 200000, 2, ['07:30', '14:00'], [[16, 80]]],
+        [10, 11, 100, 150, 220000, 3, ['08:30', '16:00'], [[17, 70]]],
+        [7, 10, 770, 900, 450000, 1, ['18:00'], [[18, 360], [11, 760]]],
+        [1, 7, 1700, 2100, 950000, 1, ['06:00', '12:00', '21:30'], [[13, 240], [4, 540], [10, 1080], [11, 1230], [18, 1700]]],   // TP.HCM - Hà Nội (35 tiếng)
+        [1, 10, 960, 1080, 550000, 1, ['09:00', '19:00'], [[13, 240], [4, 540]]],             // TP.HCM - Đà Nẵng (18 tiếng)
+        [6, 5, 210, 270, 230000, 2, ['07:00', '14:00'], [[2, 120]]],                         // Cần Thơ - Vũng Tàu (limousine)
+        [11, 7, 660, 780, 420000, 1, ['17:00'], [[18, 420]]]                                 // Huế - Hà Nội (xe khách, đi đêm)
     ];
     const schedules = [];   // mỗi phần tử: một tuyến + một giờ chạy + một xe riêng
     let busNumber = 0;
-    for (const [from, to, km, minutes, price, layoutId, times] of routeData) {
+    for (const [from, to, km, minutes, price, layoutId, times, stops] of routeData) {
         for (const [a, b] of [[from, to], [to, from]]) {
             const [route] = await knex('routes').insert({
                 from_station_id: a, to_station_id: b, distance_km: km, duration_min: minutes, base_price: price
             }, ['id']);
+            // Điểm dừng: chiều về thì số phút tính ngược lại (thời gian chạy - số phút chiều đi)
+            for (const [stationId, m] of stops) {
+                await knex('route_stops').insert({
+                    route_id: route.id, station_id: stationId, minutes_from_start: a === from ? m : minutes - m
+                });
+            }
             for (const t of times) {
                 // Tuyến chạy hơn 1 ngày thì cần 2 xe chạy luân phiên (ngày chẵn/ngày lẻ)
                 const busCount = minutes > 1200 ? 2 : 1;
