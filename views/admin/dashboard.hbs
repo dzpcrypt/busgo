@@ -56,6 +56,33 @@
         </div>
     </div>
 </div>
+<div class="row g-3 mt-1">
+    <div class="col-xl-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6">Số vé bán và tỉ lệ lấp đầy {{days}} ngày gần nhất</h2>
+                <canvas id="ticketChart" height="140"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6">Tỉ lệ lấp đầy theo tuyến <span class="badge bg-primary">Chung {{summary.occupancy}}%</span></h2>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Tuyến</th><th class="text-end">Chuyến</th><th class="text-end">Vé/Ghế</th><th class="text-end">Lấp đầy</th></tr></thead>
+                    <tbody>
+                        {{#each routes}}
+                        <tr><td>{{name}}</td><td class="text-end">{{trips}}</td><td class="text-end">{{sold}}/{{seats}}</td><td class="text-end">{{occupancy}}%</td></tr>
+                        {{else}}
+                        <tr><td colspan="4" class="text-muted text-center">Chưa có chuyến</td></tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
     // Vẽ biểu đồ cột bằng Chart.js từ dữ liệu server truyền xuống
@@ -67,5 +94,21 @@
             datasets: [{ label: 'Doanh thu (đồng)', data: byDay.map((d) => d.revenue), backgroundColor: '#ea580c' }]
         },
         options: { plugins: { legend: { display: false } } }
+    });
+    // Biểu đồ số vé (cột) và tỉ lệ lấp đầy (đường, trục phải tính theo %)
+    new Chart(document.getElementById('ticketChart'), {
+        data: {
+            labels: byDay.map((d) => d.day),
+            datasets: [
+                { type: 'bar', label: 'Số vé bán', data: byDay.map((d) => d.tickets), backgroundColor: '#0d6efd', yAxisID: 'y' },
+                { type: 'line', label: 'Lấp đầy (%)', data: byDay.map((d) => d.occupancy), borderColor: '#198754', yAxisID: 'y1' }
+            ]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true, ticks: { precision: 0 } },
+                y1: { position: 'right', min: 0, max: 100, grid: { drawOnChartArea: false } }
+            }
+        }
     });
 </script>
