@@ -1,0 +1,42 @@
+<div class="container py-5" style="max-width: 440px">
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h1 class="h4 mb-3 text-center">Đăng nhập</h1>
+            {{#if error}}<div class="alert alert-danger">{{error}}</div>{{/if}}
+            <form method="post" action="/auth/login">
+                <input type="hidden" name="next" value="{{next}}">
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" value="{{email}}" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mật khẩu</label>
+                    <div class="input-group">
+                        <input type="password" name="password" id="password" class="form-control" required>
+                        <button type="button" class="btn btn-outline-secondary" id="togglePassword">Hiện</button>
+                    </div>
+                </div>
+                <button class="btn btn-brand w-100">Đăng nhập</button>
+            </form>
+            <div class="d-flex justify-content-between mt-3 small">
+                <a href="/auth/forgot">Quên mật khẩu?</a>
+                <a href="/auth/register">Tạo tài khoản mới</a>
+            </div>
+        </div>
+    </div>
+    <div class="alert alert-light border small mt-3">
+        <b>Tài khoản demo:</b><br>
+        admin@busgo.vn / Admin@123<br>
+        staff@busgo.vn / Staff@123<br>
+        khach@busgo.vn / Khach@123
+    </div>
+</div>
+<script>
+    // Bấm nút để hiện / ẩn mật khẩu: đổi type của ô nhập giữa "password" và "text"
+    document.getElementById('togglePassword').addEventListener('click', function () {
+        const input = document.getElementById('password');
+        const hidden = input.type === 'password';
+        input.type = hidden ? 'text' : 'password';
+        this.textContent = hidden ? 'Ẩn' : 'Hiện';
+    });
+</script>
