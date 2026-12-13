@@ -2,11 +2,22 @@
     <div class="card shadow-sm">
         <div class="card-body p-4">
             <h1 class="h4 mb-3 text-center">Quên mật khẩu</h1>
+            {{#if error}}<div class="alert alert-danger">{{error}}</div>{{/if}}
+            {{#if noMail}}
+            <form method="post" action="/auth/forgot">
+                <input type="email" name="email" class="form-control mb-3" placeholder="Email" value="{{email}}" required>
+                <input type="password" name="oldPassword" class="form-control mb-3" placeholder="Mật khẩu cũ" required>
+                <input type="password" name="password" class="form-control mb-3" placeholder="Mật khẩu mới" minlength="8" required>
+                <input type="password" name="confirmPassword" class="form-control mb-3" placeholder="Nhập lại mật khẩu mới" minlength="8" required>
+                <button class="btn btn-brand w-100">Đổi mật khẩu</button>
+            </form>
+            {{else}}
             <p class="text-muted small">Nhập email đã đăng ký, BusGo sẽ gửi link để bạn đặt mật khẩu mới.</p>
             <form method="post" action="/auth/forgot">
                 <input type="email" name="email" class="form-control mb-3" placeholder="Email" required>
                 <button class="btn btn-brand w-100">Gửi link</button>
             </form>
+            {{/if}}
         </div>
     </div>
 </div>

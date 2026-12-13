@@ -19,6 +19,26 @@ const startSession = (req, user) => new Promise((resolve, reject) => {
     });
 });
 
+// Chống dò mật khẩu: sai 5 lần liên tiếp thì khóa đăng nhập email đó 5 phút
+// (lưu trong bộ nhớ: key = email, value = { count, lockUntil })
+const MAX_FAILS = 5;
+const LOCK_MINUTES = 5;
+const failedLogins = new Map();
+
+const isLocked = (email) => {
+    const item = failedLogins.get(email);
+    return item && item.lockUntil > Date.now();
+};
+const addFail = (email) => {
+    const item = failedLogins.get(email) || { count: 0, lockUntil: 0 };
+    item.count++;
+    if (item.count >= MAX_FAILS) {
+        item.count = 0;
+        item.lockUntil = Date.now() + LOCK_MINUTES * 60 * 1000;
+    }
+    failedLogins.set(email, item);
+};
+
 // Chỉ cho chuyển hướng tới đường dẫn trong web (tránh chuyển ra web lạ)
 const safeNext = (next) => (typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? next : null);
 
@@ -29,10 +49,16 @@ export const getLogin = (req, res) => {
 export const postLogin = async (req, res) => {
     const { email, password, next } = req.body;
     const showError = (error) => res.status(422).render('auth/login', { title: 'Đăng nhập', email, next, error });
-    const user = await userM.oneByEmail((email || '').trim().toLowerCase());
+    const cleanEmail = (email || '').trim().toLowerCase();
+    if (isLocked(cleanEmail)) {
+        return showError(`Bạn đã nhập sai quá ${MAX_FAILS} lần. Vui lòng thử lại sau ${LOCK_MINUTES} phút.`);
+    }
+    const user = await userM.oneByEmail(cleanEmail);
     if (!user || !(await bcrypt.compare(password || '', user.password))) {
+        addFail(cleanEmail);
         return showError('Email hoặc mật khẩu không đúng');
     }
+    failedLogins.delete(cleanEmail);
     if (user.is_locked) return showError('Tài khoản đã bị khóa, vui lòng liên hệ nhà xe');
     if (!user.is_verified) return showError('Bạn chưa xác thực email. Hãy mở email BusGo đã gửi để kích hoạt tài khoản');
     await startSession(req, user);
@@ -94,10 +120,32 @@ export const getVerify = async (req, res) => {
 };
 
 export const getForgot = (req, res) => {
-    res.render('auth/forgot', { title: 'Quên mật khẩu' });
+    res.render('auth/forgot', { title: 'Quên mật khẩu', noMail: !MAIL_ENABLED });
+};
+
+// Chưa cấu hình gửi email: đổi mật khẩu ngay bằng email + mật khẩu cũ (không gửi link)
+const forgotNoMail = async (req, res) => {
+    const { oldPassword, password, confirmPassword } = req.body;
+    const email = (req.body.email || '').trim().toLowerCase();
+    const showError = (error) => res.status(422).render('auth/forgot', { title: 'Quên mật khẩu', noMail: true, email, error });
+    if (isLocked(email)) {
+        return showError(`Bạn đã nhập sai quá ${MAX_FAILS} lần. Vui lòng thử lại sau ${LOCK_MINUTES} phút.`);
+    }
+    const user = await userM.oneByEmail(email);
+    if (!user || !(await bcrypt.compare(oldPassword || '', user.password))) {
+        addFail(email);
+        return showError('Email hoặc mật khẩu cũ không đúng');
+    }
+    const error = checkPassword(password) || (password !== confirmPassword ? 'Mật khẩu xác nhận không khớp' : null);
+    if (error) return showError(error);
+    failedLogins.delete(email);
+    await userM.update(user.id, { password: await bcrypt.hash(password, SALT_ROUNDS) });
+    req.session.flash = { type: 'success', message: 'Đã đổi mật khẩu, mời bạn đăng nhập.' };
+    res.redirect('/auth/login');
 };
 
 export const postForgot = async (req, res) => {
+    if (!MAIL_ENABLED) return forgotNoMail(req, res);
     const email = (req.body.email || '').trim().toLowerCase();
     const user = await userM.oneByEmail(email);
     if (user) {

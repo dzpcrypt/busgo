@@ -5,6 +5,7 @@ import { create } from 'express-handlebars';
 import helpers from './utils/helpers.js';
 import { requireRole } from './middlewares/auth.mw.js';
 import { notFound, errorHandler } from './middlewares/error.mw.js';
+import { securityHeaders, checkSameOrigin } from './middlewares/security.mw.js';
 import tripM from './models/trip.m.js';
 import bookingM from './models/booking.m.js';
 
@@ -13,6 +14,7 @@ process.env.TZ = 'Asia/Ho_Chi_Minh';
 
 const app = express();
 const port = process.env.PORT || 3000;
+app.disable('x-powered-by');   // không lộ ra server dùng Express
 
 // Cấu hình Handlebars
 const hbs = create({
@@ -33,12 +35,17 @@ app.use(express.static('public'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
+// Bảo mật: header bảo mật cho mọi trang, chặn form giả gửi từ web khác (CSRF)
+app.use(securityHeaders);
+app.use(checkSameOrigin);
+
 // Session: lưu người đang đăng nhập và các đặt chỗ của khách chưa đăng nhập
 app.use(session({
     secret: process.env.SESSION_SECRET || 'busgo-secret',
     resave: false,
     saveUninitialized: false,
-    cookie: { maxAge: 7 * 24 * 60 * 60 * 1000 }   // 7 ngày
+    // httpOnly: JavaScript không đọc được cookie; sameSite lax: không gửi cookie khi web khác submit form sang
+    cookie: { maxAge: 7 * 24 * 60 * 60 * 1000, httpOnly: true, sameSite: 'lax' }   // 7 ngày
 }));
 
 // Đưa user đang đăng nhập và thông báo flash vào mọi view
