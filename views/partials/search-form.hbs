@@ -3,7 +3,7 @@
     <div class="row g-2 align-items-end">
         <div class="col-md">
             <label class="form-label small fw-semibold"><i class="bi bi-geo-alt text-brand"></i> Nơi xuất phát</label>
-            <select name="from" id="fromSelect" class="form-select" required>
+            <select name="from" id="fromSelect" class="form-select place-select" required>
                 <option value="">-- Chọn nơi đi --</option>
                 {{#each cities}}<option {{#if (eq this ../from)}}selected{{/if}}>{{this}}</option>{{/each}}
             </select>
@@ -15,7 +15,7 @@
         </div>
         <div class="col-md">
             <label class="form-label small fw-semibold"><i class="bi bi-geo-alt-fill text-brand"></i> Nơi đến</label>
-            <select name="to" id="toSelect" class="form-select" required>
+            <select name="to" id="toSelect" class="form-select place-select" required>
                 <option value="">-- Chọn nơi đến --</option>
                 {{#each cities}}<option {{#if (eq this ../to)}}selected{{/if}}>{{this}}</option>{{/each}}
             </select>
@@ -34,12 +34,15 @@
         <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" data-days="1">Ngày mai</button>
     </div>
 </form>
+<script src="/js/autocomplete.js"></script>
 <script>
     // Nút đổi chiều: đổi nơi đi và nơi đến cho nhau
     document.getElementById('swapBtn').addEventListener('click', () => {
         const from = document.getElementById('fromSelect');
         const to = document.getElementById('toSelect');
         [from.value, to.value] = [to.value, from.value];
+        from.dispatchEvent(new Event('change'));
+        to.dispatchEvent(new Event('change'));
     });
     // Nút Hôm nay / Ngày mai: điền ngày vào ô Ngày đi
     document.querySelectorAll('#searchForm [data-days]').forEach((btn) => {
