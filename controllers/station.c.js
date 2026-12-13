@@ -1,8 +1,6 @@
-// TV2 - Quản lý bến xe và điểm đón/trả
 import stationM from '../models/station.m.js';
 import { hasErrors, text, int, deleteAndRedirect } from '../utils/form.js';
 
-// Đọc dữ liệu form bến xe
 const readStation = (body) => ({
     name: text(body.name),
     city: text(body.city),
@@ -32,7 +30,7 @@ export const createStation = async (req, res) => {
 
 export const editStation = async (req, res, next) => {
     const station = await stationM.one(int(req.params.id));
-    if (!station) return next();   // không có -> trang 404
+    if (!station) return next();
     res.render('admin/station-form', { layout: 'admin', title: 'Sửa bến xe', values: station, errors: {} });
 };
 
@@ -52,7 +50,6 @@ export const deleteStation = async (req, res) => {
     await deleteAndRedirect(req, res, () => stationM.delete(int(req.params.id)), '/admin/stations');
 };
 
-// ===== Điểm đón/trả =====
 const readPoint = (body) => ({
     station_id: int(body.station_id),
     name: text(body.name),

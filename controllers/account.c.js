@@ -1,4 +1,3 @@
-// TV1 - Hồ sơ, đổi mật khẩu, lịch sử đặt vé, quản lý người dùng (admin)
 import bcrypt from 'bcryptjs';
 import userM, { checkPassword } from '../models/user.m.js';
 import bookingM from '../models/booking.m.js';
@@ -6,7 +5,6 @@ import { readPage, buildPager } from '../utils/pager.js';
 
 export const getProfile = async (req, res) => {
     const profile = await userM.oneById(req.session.user.id);
-    // Thống kê nhanh: số lần đặt vé đã thanh toán và tổng tiền đã chi
     const paid = (await bookingM.byUser(req.session.user.id)).filter((b) => b.status === 'paid');
     const stats = { count: paid.length, total: paid.reduce((sum, b) => sum + Number(b.amount), 0) };
     res.render('account/profile', { title: 'Hồ sơ của tôi', profile, stats });
@@ -41,7 +39,6 @@ export const postPassword = async (req, res) => {
     res.redirect(303, '/account');
 };
 
-// Các tab lọc ở trang lịch sử đặt vé
 const HISTORY_TABS = [
     { status: '', text: 'Tất cả' },
     { status: 'paid', text: 'Đã thanh toán' },
@@ -57,7 +54,6 @@ export const getHistory = async (req, res) => {
     res.render('account/history', { title: 'Lịch sử đặt vé', bookings, tabs });
 };
 
-// ===== Quản lý người dùng (chỉ admin) =====
 export const getUsers = async (req, res) => {
     const q = (req.query.q || '').trim();
     const role = ['customer', 'staff', 'admin'].includes(req.query.role) ? req.query.role : '';
@@ -70,7 +66,6 @@ export const getUsers = async (req, res) => {
     });
 };
 
-// Tạo tài khoản nhân viên
 export const postUsers = async (req, res) => {
     const { name, email, phone, password, role } = req.body;
     if (!name || !email || !password || await userM.oneByEmail(email.toLowerCase())) {

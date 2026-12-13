@@ -1,12 +1,8 @@
-// TV5 - Kiểm thử tích hợp: gọi thẳng vào web đang chạy bằng fetch (node:test có sẵn trong Node 18+)
-// Cách chạy: mở web trước (npm start hoặc docker compose up), rồi chạy: npm test
-// Đổi địa chỉ web: BASE_URL=http://localhost:3000 npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const BASE = process.env.BASE_URL || 'http://localhost:3000';
 
-// Gửi form giống trình duyệt (application/x-www-form-urlencoded), không tự đi theo redirect
 const postForm = (path, data, headers = {}) => fetch(BASE + path, {
     method: 'POST',
     redirect: 'manual',
@@ -14,7 +10,6 @@ const postForm = (path, data, headers = {}) => fetch(BASE + path, {
     body: new URLSearchParams(data)
 });
 
-// Đăng nhập rồi lấy cookie phiên để dùng cho các request sau
 const login = async (email, password) => {
     const res = await postForm('/auth/login', { email, password });
     assert.equal(res.status, 302);

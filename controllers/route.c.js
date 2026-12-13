@@ -1,4 +1,3 @@
-// TV2 - Quản lý tuyến xe
 import routeM from '../models/route.m.js';
 import stationM from '../models/station.m.js';
 import { hasErrors, int, deleteAndRedirect } from '../utils/form.js';
@@ -55,7 +54,6 @@ export const deleteRoute = async (req, res) => {
     await deleteAndRedirect(req, res, () => routeM.delete(int(req.params.id)), '/admin/routes');
 };
 
-// ===== Điểm dừng của tuyến =====
 const renderStops = async (res, route, values, errors, status = 200) => {
     const stops = await routeM.stops(route.id);
     const stations = await stationM.all();

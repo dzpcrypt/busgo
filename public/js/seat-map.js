@@ -1,7 +1,6 @@
-// TV4 - Trang chọn ghế: vẽ sơ đồ (seat-draw.js), chọn ghế và cập nhật trạng thái ghế bằng AJAX
 const seatMap = document.getElementById('seatMap');
 const selected = new Set();
-let status = {};   // { A01: 'sold', A02: 'held' }
+let status = {};
 
 function render() {
     drawSeatMap(seatMap, { seatType: SEAT_TYPE, cols: COLS, seats: SEATS }, status, selected);
@@ -12,7 +11,6 @@ function render() {
     document.getElementById('continueBtn').disabled = list.length === 0;
 }
 
-// Bấm vào ghế: chọn hoặc bỏ chọn
 seatMap.addEventListener('click', (e) => {
     const btn = e.target.closest('.seat');
     if (!btn || btn.disabled) return;
@@ -23,12 +21,10 @@ seatMap.addEventListener('click', (e) => {
     render();
 });
 
-// Lấy trạng thái ghế mới nhất từ server
 async function loadStatus() {
     const res = await fetch(`/api/trips/${TRIP_ID}/seats`);
     if (!res.ok) return;
     status = await res.json();
-    // Ghế mình đang chọn mà người khác vừa giữ thì bỏ chọn
     for (const code of selected) {
         if (status[code]) selected.delete(code);
     }

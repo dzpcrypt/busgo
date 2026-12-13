@@ -1,11 +1,7 @@
-// Middleware xử lý trang không tồn tại (404) và lỗi server (500)
-
-// 404: đặt sau mọi route, chỉ chạy khi không route nào trả lời
 export function notFound(req, res) {
     res.status(404).render('errors/error', { title: 'Không tìm thấy trang', message: 'Trang bạn tìm không tồn tại.' });
 }
 
-// Lỗi: đủ 4 tham số thì Express mới hiểu là middleware xử lý lỗi
 export function errorHandler(err, req, res, next) {
     if (res.headersSent) return next(err);
     console.error(err);

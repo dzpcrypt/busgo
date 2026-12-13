@@ -3,7 +3,6 @@
 </div>
 <div class="container py-4">
     <div class="row g-4">
-        {{!-- Bộ lọc: đổi lựa chọn thì search.js lọc lại danh sách, không tải lại trang --}}
         <div class="col-lg-3">
             <form id="filters" class="card shadow-sm">
                 <div class="card-body">
@@ -40,7 +39,6 @@
             <h1 class="h4 mb-1">{{#if from}}Vé xe {{from}} đi {{to}}{{else}}Tìm chuyến xe{{/if}}</h1>
             <p id="resultCount" class="text-muted small mb-3"></p>
 
-            {{!-- Tóm tắt tuyến: search.js điền số liệu --}}
             <div id="routeSummary" class="row g-0 border rounded-3 overflow-hidden mb-3 d-none">
                 <div class="col-6 col-md-3 p-2 px-3 border-end"><div class="small text-muted">Giá vé</div><div class="fw-semibold" id="sumPrice"></div></div>
                 <div class="col-6 col-md-3 p-2 px-3 border-end"><div class="small text-muted">Số chuyến</div><div class="fw-semibold" id="sumCount"></div></div>
@@ -48,7 +46,6 @@
                 <div class="col-6 col-md-3 p-2 px-3"><div class="small text-muted">Thời gian đi</div><div class="fw-semibold" id="sumDuration"></div></div>
             </div>
 
-            {{!-- Dải chọn ngày --}}
             <div class="d-flex gap-2 overflow-auto mb-3">
                 {{#each days}}
                 <a href="/trips/search?from={{../from}}&to={{../to}}&date={{value}}"
@@ -58,7 +55,6 @@
                 {{/each}}
             </div>
 
-            {{!-- Sắp xếp --}}
             <div class="d-flex flex-wrap gap-2 align-items-center mb-3 small" id="sortBar">
                 <span class="text-muted">Sắp xếp:</span>
                 <button type="button" class="btn btn-sm rounded-pill btn-brand" data-sort="time">Giờ đi sớm nhất</button>
@@ -72,7 +68,6 @@
     </div>
 </div>
 <script>
-    // Điều kiện tìm kiếm lấy từ server
     const SEARCH = { from: {{{json from}}}, to: {{{json to}}}, date: {{{json date}}} };
     const MAX_SEATS = {{maxSeats}};
 </script>

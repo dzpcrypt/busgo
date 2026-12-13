@@ -1,4 +1,3 @@
-// TV5 - Khung chat của trợ lý ảo: gửi câu hỏi bằng fetch, hiển thị câu trả lời
 const chatBox = document.getElementById('chatBox');
 const chatMessages = document.getElementById('chatMessages');
 const chatInput = document.getElementById('chatInput');
@@ -9,7 +8,6 @@ document.getElementById('chatToggle').addEventListener('click', () => {
 });
 document.getElementById('chatClose').addEventListener('click', () => chatBox.classList.add('d-none'));
 
-// Thêm một tin nhắn; dùng textContent nên không bị chèn mã HTML
 function addMessage(text, who) {
     const div = document.createElement('div');
     div.className = 'chat-msg ' + who;

@@ -1,12 +1,10 @@
-// TV4 - Model đặt chỗ và vé (mỗi ghế là một vé)
 import db from './db.js';
 import { randomCode } from '../utils/codes.js';
 
-export const HOLD_MINUTES = 10;    // giữ ghế 10 phút
-export const MAX_SEATS = 6;        // tối đa 6 ghế một lần đặt
-export const REFUND_PERCENT = 90;  // hủy trước 24 giờ được hoàn 90%
+export const HOLD_MINUTES = 10;
+export const MAX_SEATS = 6;
+export const REFUND_PERCENT = 90;
 
-// Câu truy vấn chung: đặt chỗ + chuyến + bến + xe + điểm đón/trả + mã khuyến mãi
 const bookingQuery = () => db('bookings as bk')
     .join('trips as t', 't.id', 'bk.trip_id')
     .join('routes as r', 'r.id', 't.route_id')
@@ -25,7 +23,6 @@ const bookingM = {
     one: async (code) => await bookingQuery().where('bk.code', String(code).toUpperCase()).first(),
     tickets: async (bookingId) => await db('tickets').where('booking_id', bookingId).orderBy('seat_code'),
 
-    // Trạng thái ghế của một chuyến: { A01: 'sold', A02: 'held', ... }
     seatStatus: async (tripId) => {
         await bookingM.expireOld();
         const rows = await db('tickets').where('trip_id', tripId)
@@ -37,8 +34,6 @@ const bookingM = {
         return result;
     },
 
-    // Giữ ghế: tạo đặt chỗ "chờ thanh toán" và các vé "đang giữ".
-    // Trả về { code } nếu thành công, { error } nếu ghế vừa bị người khác giữ.
     hold: async (trip, seatCodes, userId) => {
         const code = randomCode(6);
         try {
@@ -59,14 +54,12 @@ const bookingM = {
                 }
             });
         } catch (err) {
-            // 23505: vi phạm UNIQUE index tickets_seat_unique -> ghế đã có người giữ
             if (err.code === '23505') return { error: 'Có ghế vừa được người khác chọn, vui lòng chọn ghế khác.' };
             throw err;
         }
         return { code };
     },
 
-    // Lưu thông tin người liên hệ, tên hành khách, điểm đón/trả và khuyến mãi
     saveInfo: async (booking, info, names, promo, discount) => {
         await db.transaction(async (trx) => {
             await trx('bookings').where('id', booking.id).update({
@@ -82,7 +75,6 @@ const bookingM = {
         });
     },
 
-    // Thanh toán thành công: đặt chỗ "đã thanh toán", vé "còn hiệu lực"
     markPaid: async (booking) => {
         await db.transaction(async (trx) => {
             await trx('bookings').where('id', booking.id).update({ status: 'paid', paid_at: new Date() });
@@ -90,7 +82,6 @@ const bookingM = {
         });
     },
 
-    // Hủy đặt chỗ. Trả về { refund } hoặc { error }
     cancel: async (booking) => {
         if (booking.status !== 'pending' && booking.status !== 'paid') {
             return { error: 'Đặt chỗ này không thể hủy.' };
@@ -109,7 +100,6 @@ const bookingM = {
         return { refund };
     },
 
-    // Nhà xe hủy chuyến: hủy mọi đặt chỗ của chuyến, vé đã thanh toán được hoàn 100%
     cancelByTrip: async (trx, tripId) => {
         await trx('bookings').where({ trip_id: tripId, status: 'paid' })
             .update({ status: 'cancelled', cancelled_at: new Date(), refund_amount: trx.ref('amount') });
@@ -119,7 +109,6 @@ const bookingM = {
             .update({ status: 'cancelled' });
     },
 
-    // Quá 10 phút chưa thanh toán thì hết hạn và nhả ghế
     expireOld: async () => {
         const ids = await db('bookings').where('status', 'pending').where('expires_at', '<', new Date()).pluck('id');
         if (ids.length === 0) return;
@@ -127,7 +116,6 @@ const bookingM = {
         await db('tickets').whereIn('booking_id', ids).update({ status: 'expired' });
     },
 
-    // Tra cứu: đúng mã đặt chỗ và đúng số điện thoại hoặc email
     lookup: async (code, contact) => await bookingQuery()
         .where('bk.code', String(code).toUpperCase())
         .where((w) => w.where('bk.contact_phone', contact).orWhere('bk.contact_email', String(contact).toLowerCase()))
@@ -135,7 +123,6 @@ const bookingM = {
 
     byUser: async (userId) => await bookingQuery().where('bk.user_id', userId).orderBy('bk.created_at', 'desc'),
 
-    // Danh sách cho quản trị, có tìm kiếm và phân trang
     adminList: async ({ q, status, date, page, pageSize }) => {
         const query = bookingQuery();
         if (q) {
@@ -143,7 +130,6 @@ const bookingM = {
                 .orWhereILike('bk.contact_phone', `%${q}%`).orWhereILike('bk.contact_name', `%${q}%`));
         }
         if (status) query.where('bk.status', status);
-        // Lọc theo ngày đặt (cột created_at), date dạng "YYYY-MM-DD": từ 0h hôm đó đến 0h hôm sau
         if (date) {
             const start = new Date(`${date}T00:00:00`);
             const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);

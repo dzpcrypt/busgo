@@ -1,4 +1,3 @@
-// TV2 - Model câu hỏi thường gặp (faqs) và chính sách (policies)
 import db from './db.js';
 
 export default {

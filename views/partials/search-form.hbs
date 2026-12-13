@@ -1,4 +1,3 @@
-{{!-- TV3 - Form tìm chuyến (dùng ở trang chủ và trang kết quả) --}}
 <form action="/trips/search" method="get" id="searchForm">
     <div class="row g-2 align-items-end">
         <div class="col-md">
@@ -36,7 +35,6 @@
 </form>
 <script src="/js/autocomplete.js"></script>
 <script>
-    // Nút đổi chiều: đổi nơi đi và nơi đến cho nhau
     document.getElementById('swapBtn').addEventListener('click', () => {
         const from = document.getElementById('fromSelect');
         const to = document.getElementById('toSelect');
@@ -44,7 +42,6 @@
         from.dispatchEvent(new Event('change'));
         to.dispatchEvent(new Event('change'));
     });
-    // Nút Hôm nay / Ngày mai: điền ngày vào ô Ngày đi
     document.querySelectorAll('#searchForm [data-days]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const d = new Date();

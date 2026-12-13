@@ -1,4 +1,3 @@
-// TV1 - Đăng ký, xác thực email, đăng nhập, đăng xuất, quên mật khẩu
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import userM, { checkPassword } from '../models/user.m.js';
@@ -7,9 +6,7 @@ import { sendMail, BASE_URL, MAIL_ENABLED } from '../utils/mailer.js';
 const SALT_ROUNDS = 10;
 const newToken = () => crypto.randomBytes(24).toString('hex');
 
-// Lưu user vào session (đổi session id để chống tấn công session fixation)
 const startSession = (req, user) => new Promise((resolve, reject) => {
-    // Giữ lại danh sách đặt chỗ đã làm khi chưa đăng nhập
     const myBookings = req.session.myBookings;
     req.session.regenerate((err) => {
         if (err) return reject(err);
@@ -19,8 +16,6 @@ const startSession = (req, user) => new Promise((resolve, reject) => {
     });
 });
 
-// Chống dò mật khẩu: sai 5 lần liên tiếp thì khóa đăng nhập email đó 5 phút
-// (lưu trong bộ nhớ: key = email, value = { count, lockUntil })
 const MAX_FAILS = 5;
 const LOCK_MINUTES = 5;
 const failedLogins = new Map();
@@ -39,7 +34,6 @@ const addFail = (email) => {
     failedLogins.set(email, item);
 };
 
-// Chỉ cho chuyển hướng tới đường dẫn trong web (tránh chuyển ra web lạ)
 const safeNext = (next) => (typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? next : null);
 
 export const getLogin = (req, res) => {
@@ -62,7 +56,6 @@ export const postLogin = async (req, res) => {
     if (user.is_locked) return showError('Tài khoản đã bị khóa, vui lòng liên hệ nhà xe');
     if (!user.is_verified) return showError('Bạn chưa xác thực email. Hãy mở email BusGo đã gửi để kích hoạt tài khoản');
     await startSession(req, user);
-    // Nhân viên, quản trị vào thẳng trang quản trị
     const home = user.role === 'customer' ? '/' : '/admin';
     res.redirect(safeNext(next) || home);
 };
@@ -91,7 +84,6 @@ export const postRegister = async (req, res) => {
     if (password !== confirmPassword) return showError('Mật khẩu xác nhận không khớp');
     if (await userM.oneByEmail(email)) return showError('Email đã được sử dụng');
 
-    // Chưa cấu hình gửi email (SMTP_HOST trống) thì kích hoạt tài khoản luôn, không cần xác thực
     if (!MAIL_ENABLED) {
         await userM.add({ name, email, phone, password: await bcrypt.hash(password, SALT_ROUNDS), is_verified: true });
         req.session.flash = { type: 'success', message: 'Đăng ký thành công, bạn có thể đăng nhập.' };
@@ -123,7 +115,6 @@ export const getForgot = (req, res) => {
     res.render('auth/forgot', { title: 'Quên mật khẩu', noMail: !MAIL_ENABLED });
 };
 
-// Chưa cấu hình gửi email: đổi mật khẩu ngay bằng email + mật khẩu cũ (không gửi link)
 const forgotNoMail = async (req, res) => {
     const { oldPassword, password, confirmPassword } = req.body;
     const email = (req.body.email || '').trim().toLowerCase();
@@ -150,20 +141,17 @@ export const postForgot = async (req, res) => {
     const user = await userM.oneByEmail(email);
     if (user) {
         const token = newToken();
-        // Link đặt lại mật khẩu có hiệu lực 1 giờ
         await userM.update(user.id, { reset_token: token, reset_expires: new Date(Date.now() + 3600000) });
         const link = `${BASE_URL}/auth/reset?token=${token}`;
         await sendMail(email, 'Đặt lại mật khẩu BusGo',
             `<p>Bấm vào link sau để đặt mật khẩu mới (hiệu lực 1 giờ): <a href="${link}">${link}</a></p>`);
     }
-    // Luôn báo cùng một câu để người khác không dò được email nào đã đăng ký
     res.render('auth/message', {
         title: 'Kiểm tra email',
         message: 'Nếu email có trong hệ thống, BusGo đã gửi link đặt lại mật khẩu cho bạn.'
     });
 };
 
-// Tìm user theo token đặt lại mật khẩu còn hạn
 const findResetUser = async (token) => {
     const user = token && await userM.oneByToken('reset_token', token);
     return user && new Date(user.reset_expires) > new Date() ? user : null;

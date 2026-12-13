@@ -1,13 +1,11 @@
-// TV2 - Danh mục vận hành (bến, điểm đón/trả, tuyến, sơ đồ ghế, xe) và nội dung
 export async function up(knex) {
     await knex.schema.createTable('stations', (t) => {
         t.increments('id');
-        t.string('name', 120).notNullable();   // Bến xe Miền Đông
-        t.string('city', 60).notNullable();    // TP. Hồ Chí Minh
+        t.string('name', 120).notNullable();
+        t.string('city', 60).notNullable();
         t.string('address', 255);
         t.boolean('is_active').notNullable().defaultTo(true);
     });
-    // Mỗi bến có nhiều điểm đón/trả khách
     await knex.schema.createTable('pickup_points', (t) => {
         t.increments('id');
         t.integer('station_id').notNullable().references('id').inTable('stations').onDelete('RESTRICT');
@@ -19,28 +17,26 @@ export async function up(knex) {
         t.integer('from_station_id').notNullable().references('id').inTable('stations');
         t.integer('to_station_id').notNullable().references('id').inTable('stations');
         t.integer('distance_km').notNullable();
-        t.integer('duration_min').notNullable();   // thời gian chạy dự kiến
-        t.integer('base_price').notNullable();     // giá vé mặc định
+        t.integer('duration_min').notNullable();
+        t.integer('base_price').notNullable();
         t.boolean('is_active').notNullable().defaultTo(true);
     });
-    // Sơ đồ ghế: số tầng x số hàng x số cột, ghế đặt mã A01, A02... (tầng dưới), B01... (tầng trên)
     await knex.schema.createTable('seat_layouts', (t) => {
         t.increments('id');
         t.string('name', 80).notNullable();
-        t.string('seat_type', 30).notNullable();   // Ghế ngồi / Limousine / Xe 7 chỗ
+        t.string('seat_type', 30).notNullable();
         t.integer('floors').notNullable().defaultTo(1);
         t.integer('rows').notNullable();
         t.integer('cols').notNullable();
     });
     await knex.schema.createTable('buses', (t) => {
         t.increments('id');
-        t.string('plate', 20).notNullable().unique();   // biển số
+        t.string('plate', 20).notNullable().unique();
         t.integer('layout_id').notNullable().references('id').inTable('seat_layouts');
-        t.string('amenities', 255);                       // wifi, nước uống, ...
+        t.string('amenities', 255);
         t.boolean('is_active').notNullable().defaultTo(true);
     });
 
-    // Nội dung
     await knex.schema.createTable('news', (t) => {
         t.increments('id');
         t.string('title', 200).notNullable();
@@ -55,8 +51,8 @@ export async function up(knex) {
         t.increments('id');
         t.string('code', 30).notNullable().unique();
         t.string('title', 200).notNullable();
-        t.integer('discount_percent').notNullable();   // giảm bao nhiêu %
-        t.integer('max_discount').notNullable();       // giảm tối đa (đồng)
+        t.integer('discount_percent').notNullable();
+        t.integer('max_discount').notNullable();
         t.date('start_date').notNullable();
         t.date('end_date').notNullable();
         t.boolean('is_active').notNullable().defaultTo(true);

@@ -1,4 +1,3 @@
-// TV1 - Quản lý người dùng (chỉ admin)
 import express from 'express';
 import { getUsers, postUsers, postUserRole, postUserLock } from '../controllers/account.c.js';
 import { requireRole } from '../middlewares/auth.mw.js';

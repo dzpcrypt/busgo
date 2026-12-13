@@ -1,7 +1,5 @@
-// Cấu hình knex: chạy migration (tạo bảng) và seed (dữ liệu mẫu)
 import 'dotenv/config';
 
-// Dùng giờ Việt Nam khi chạy migrate/seed
 process.env.TZ = 'Asia/Ho_Chi_Minh';
 
 const common = {
@@ -12,7 +10,6 @@ const common = {
 };
 
 export default {
-    // Chạy trên máy (PostgreSQL cài trực tiếp) hoặc trong Docker
     development: {
         ...common,
         connection: {

@@ -1,4 +1,3 @@
-// TV5 - Soát vé: tra mã vé và xác nhận lên xe bằng AJAX
 const result = document.getElementById('result');
 const codeInput = document.getElementById('codeInput');
 

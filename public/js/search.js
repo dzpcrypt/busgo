@@ -1,13 +1,10 @@
-// TV3 - Trang tìm chuyến: tải chuyến bằng AJAX, lọc và sắp xếp bằng JavaScript,
-// bấm "Chọn chỗ" thì mở sơ đồ ghế ngay trong thẻ chuyến
 const filtersForm = document.getElementById('filters');
 const results = document.getElementById('results');
 const resultCount = document.getElementById('resultCount');
-let allTrips = [];        // các chuyến trong ngày lấy từ server
+let allTrips = [];
 let sortBy = 'time';
-let openTrip = null;      // chuyến đang mở phần chọn chỗ: { id, data, status, selected }
+let openTrip = null;
 
-// Đổi ký tự đặc biệt trước khi chèn vào innerHTML (chống XSS)
 function escapeHtml(value) {
     const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
     return String(value ?? '').replace(/[&<>"']/g, (c) => map[c]);
@@ -16,11 +13,9 @@ const money = (n) => Number(n).toLocaleString('vi-VN') + 'đ';
 const time = (d) => new Date(d).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
 const duration = (min) => `${Math.floor(min / 60)}h${String(min % 60).padStart(2, '0')}`;
 const hourOf = (d) => Number(new Date(d).toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: 'Asia/Ho_Chi_Minh' })) % 24;
-// Số ngày chênh giữa giờ đến và giờ đi (để ghi "+1 ngày")
 const ymd = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 const dayDiff = (a, b) => Math.round((new Date(ymd(b)) - new Date(ymd(a))) / 86400000);
 
-// ===== Lọc và sắp xếp =====
 function getFilters() {
     const data = new FormData(filtersForm);
     return {
@@ -54,7 +49,6 @@ function filteredTrips() {
     return list;
 }
 
-// ===== Vẽ danh sách =====
 function tripCard(t) {
     const full = t.seats_left <= 0;
     const isOpen = openTrip && openTrip.id === t.id;
@@ -95,7 +89,6 @@ function tripCard(t) {
     </div>`;
 }
 
-// Phần mở rộng trong thẻ chuyến: 4 tab
 function bookingPanel(t) {
     const data = openTrip.data;
     if (!data) return '<div class="card-footer text-center py-4"><div class="spinner-border text-warning"></div></div>';
@@ -148,7 +141,6 @@ function bookingPanel(t) {
     </div>`;
 }
 
-// Vẽ lại sơ đồ ghế và phần tổng tiền của chuyến đang mở
 function renderSeats() {
     const box = document.getElementById('inlineSeatMap');
     if (!box || !openTrip.data) return;
@@ -161,7 +153,6 @@ function renderSeats() {
     document.getElementById('inlineContinue').disabled = list.length === 0;
 }
 
-// Link sang ngày hôm sau, dùng khi không còn chuyến nào trong ngày đang xem
 function nextDayLink() {
     const d = new Date(SEARCH.date + 'T12:00:00');
     d.setDate(d.getDate() + 1);
@@ -175,14 +166,12 @@ function render() {
     resultCount.textContent = `Tìm thấy ${trips.length} chuyến`;
     let empty = '<div class="alert alert-light border">Không có chuyến phù hợp. Hãy thử ngày khác hoặc bỏ bớt bộ lọc.</div>';
     if (allTrips.length === 0) {
-        // Cả ngày không còn chuyến nào (không phải do bộ lọc) thì gợi ý xem ngày hôm sau
         empty = `<div class="alert alert-light border">Ngày này đã hết chuyến.${nextDayLink()}</div>`;
     }
     results.innerHTML = trips.length ? trips.map(tripCard).join('') : empty;
     if (openTrip) renderSeats();
 }
 
-// Tóm tắt tuyến: giá thấp nhất - cao nhất, số chuyến, quãng đường, thời gian
 function renderSummary() {
     const box = document.getElementById('routeSummary');
     if (allTrips.length === 0) return box.classList.add('d-none');
@@ -195,7 +184,6 @@ function renderSummary() {
     box.classList.remove('d-none');
 }
 
-// ===== Tải dữ liệu =====
 async function loadTrips() {
     results.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-warning"></div></div>';
     const res = await fetch('/api/trips?' + new URLSearchParams(SEARCH));
@@ -208,7 +196,6 @@ async function loadTrips() {
     render();
 }
 
-// Mở phần chọn chỗ: tải sơ đồ ghế và trạng thái ghế của chuyến
 async function openBooking(id) {
     openTrip = { id, data: null, status: {}, selected: new Set() };
     render();
@@ -223,8 +210,6 @@ async function openBooking(id) {
     render();
 }
 
-// Cập nhật trạng thái ghế liên tục: mỗi 5 giây tải lại ghế của chuyến đang mở.
-// Ghế mình đang chọn mà vừa bị người khác giữ thì bỏ chọn và báo cho khách.
 async function refreshSeats() {
     if (!openTrip || !openTrip.data) return;
     const id = openTrip.id;
@@ -238,7 +223,6 @@ async function refreshSeats() {
 }
 setInterval(refreshSeats, 5000);
 
-// ===== Sự kiện =====
 results.addEventListener('click', (e) => {
     const card = e.target.closest('.trip-card');
     if (!card) return;
@@ -249,14 +233,12 @@ results.addEventListener('click', (e) => {
         else openBooking(id);
         return;
     }
-    // Chuyển tab
     const tab = e.target.closest('[data-tab]');
     if (tab) {
         card.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b === tab));
         card.querySelectorAll('[data-pane]').forEach((p) => p.classList.toggle('d-none', p.dataset.pane !== tab.dataset.tab));
         return;
     }
-    // Chọn / bỏ chọn ghế
     const seat = e.target.closest('.seat');
     if (seat && !seat.disabled && openTrip) {
         const code = seat.dataset.code;
@@ -267,7 +249,6 @@ results.addEventListener('click', (e) => {
     }
 });
 
-// Bấm nút sắp xếp
 document.getElementById('sortBar').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-sort]');
     if (!btn) return;
@@ -279,7 +260,6 @@ document.getElementById('sortBar').addEventListener('click', (e) => {
     render();
 });
 
-// Đổi bộ lọc là lọc lại ngay; nút "Xóa lọc" (reset) cũng vậy
 filtersForm.addEventListener('input', render);
 filtersForm.addEventListener('reset', () => setTimeout(render, 0));
 

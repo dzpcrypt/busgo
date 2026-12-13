@@ -1,4 +1,3 @@
-// TV2 - Model bến xe và điểm đón/trả
 import db from './db.js';
 
 export default {
@@ -8,8 +7,6 @@ export default {
     update: async (id, station) => await db('stations').where({ id }).update(station),
     delete: async (id) => await db('stations').where({ id }).del(),
 
-    // Các thành phố là điểm đầu/cuối của tuyến đang chạy (cho ô chọn điểm đi/đến).
-    // Bến chỉ làm điểm dừng dọc đường (VD: Bảo Lộc) không hiện ở đây.
     cities: async () => {
         const rows = await db('routes as r')
             .join('stations as s', (j) => j.on('s.id', 'r.from_station_id').orOn('s.id', 'r.to_station_id'))
@@ -18,7 +15,6 @@ export default {
         return rows.map((r) => r.city);
     },
 
-    // Kiểm tra dữ liệu form, trả về object lỗi ({} là hợp lệ)
     validate: (data) => {
         const errors = {};
         if (!data.name) errors.name = 'Tên bến không được trống';
@@ -26,7 +22,6 @@ export default {
         return errors;
     },
 
-    // ===== Điểm đón/trả =====
     allPoints: async () => await db('pickup_points as p')
         .join('stations as s', 's.id', 'p.station_id')
         .select('p.*', 's.name as station_name')

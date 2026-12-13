@@ -1,4 +1,3 @@
-// TV4 - Đếm ngược thời gian giữ ghế và kiểm tra mã khuyến mãi bằng AJAX
 const timerEl = document.getElementById('holdTimer');
 
 function tick() {

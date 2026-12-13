@@ -1,4 +1,3 @@
-// TV5 - Vé điện tử QR, soát vé, trang tổng quan (thống kê), trợ lý ảo
 import QRCode from 'qrcode';
 import db from '../models/db.js';
 import bookingM from '../models/booking.m.js';
@@ -9,17 +8,14 @@ import stationM from '../models/station.m.js';
 import { loadBooking } from './booking.c.js';
 import { datetime, time, date, money, statusText } from '../utils/helpers.js';
 
-// ===== Vé điện tử =====
 export const getTicket = async (req, res) => {
     const booking = await loadBooking(req, res);
     if (!booking) return;
     if (booking.status !== 'paid') return res.redirect(`/booking/${booking.code}`);
     const tickets = await bookingM.tickets(booking.id);
-    // Mỗi vé một mã QR: thư viện qrcode trả về ảnh dạng chuỗi data URL để gắn vào <img src="...">
     for (const t of tickets) {
         t.qr = await QRCode.toDataURL(t.code);
     }
-    // Nhắc khách còn bao lâu nữa xe chạy (chỉ hiện khi chuyến chưa chạy)
     const minutesLeft = Math.floor((booking.depart_at - new Date()) / 60000);
     let countdown = null;
     if (minutesLeft > 0) {
@@ -30,13 +26,11 @@ export const getTicket = async (req, res) => {
     res.render('operation/ticket', { title: `Vé ${booking.code}`, booking, tickets, countdown });
 };
 
-// ===== Soát vé (nhân viên) =====
 export const getCheckin = async (req, res) => {
     const checkedIn = await ticketM.checkedInToday();
     res.render('admin/checkin', { layout: 'admin', title: 'Soát vé', checkedIn });
 };
 
-// Kiểm tra vé có được lên xe không. Trả về lý do nếu không được, null nếu được.
 const checkTicket = (ticket) => {
     if (!ticket) return 'Không tìm thấy vé';
     if (ticket.status === 'checked_in') return 'Vé đã được soát trước đó';
@@ -47,7 +41,6 @@ const checkTicket = (ticket) => {
     return null;
 };
 
-// API: tra vé theo mã
 export const apiFindTicket = async (req, res) => {
     const ticket = await ticketM.oneByCode(req.query.code || '');
     if (!ticket) return res.json({ ok: false, message: 'Không tìm thấy vé' });
@@ -64,7 +57,6 @@ export const apiFindTicket = async (req, res) => {
     });
 };
 
-// API: xác nhận cho hành khách lên xe
 export const apiCheckin = async (req, res) => {
     const ticket = await ticketM.oneByCode(req.body.code || '');
     const reason = checkTicket(ticket);
@@ -73,8 +65,6 @@ export const apiCheckin = async (req, res) => {
     res.json({ ok: true, message: `Đã soát vé ghế ${ticket.seat_code} - ${ticket.passenger_name}` });
 };
 
-// ===== Danh sách hành khách theo chuyến (nhân viên) =====
-// Ngày "YYYY-MM-DD" theo giờ máy chủ
 const today = () => new Date().toLocaleDateString('en-CA');
 
 export const getPassengers = async (req, res) => {
@@ -93,8 +83,6 @@ export const getPassengerList = async (req, res) => {
     });
 };
 
-// ===== Trang tổng quan =====
-// Nhãn ngày cho biểu đồ: "05/12"
 const dayLabel = (d) => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
 
 export const getDashboard = async (req, res) => {
@@ -105,9 +93,7 @@ export const getDashboard = async (req, res) => {
         customers: await ticketM.count(db('users').where('role', 'customer'))
     };
 
-    // Số ngày của biểu đồ: chỉ cho chọn 7, 14 hoặc 30 ngày (mặc định 14)
     const days = [7, 14, 30].includes(Number(req.query.days)) ? Number(req.query.days) : 14;
-    // Doanh thu N ngày gần nhất: tạo sẵn N ngày = 0đ rồi cộng tiền từng đặt chỗ vào đúng ngày
     const since = new Date();
     since.setHours(0, 0, 0, 0);
     since.setDate(since.getDate() - (days - 1));
@@ -125,7 +111,6 @@ export const getDashboard = async (req, res) => {
         }
     }
 
-    // Tỉ lệ lấp đầy = vé đã bán / tổng số ghế của các chuyến đã chạy trong N ngày (tính đến hôm nay)
     const end = new Date(since);
     end.setDate(end.getDate() + days);
     const trips = await ticketM.tripsBetween(since, end);
@@ -161,24 +146,17 @@ export const getDashboard = async (req, res) => {
     });
 };
 
-// ===== Trợ lý ảo: trả lời theo từ khóa, không dùng AI =====
-
-// Số tổng đài và Zalo hỗ trợ (đổi ở đây nếu cần)
 const HOTLINE = '1800 1234';
 const ZALO = '0909 123 456';
 const CONTACT = `Vui lòng liên hệ tổng đài ${HOTLINE} hoặc Zalo ${ZALO} để được hỗ trợ nhanh nhất. Xin cảm ơn!`;
 
-// Bỏ dấu tiếng Việt để so sánh: "Hủy vé" -> "huy ve"
 const removeAccents = (s) => s.toLowerCase().normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
-// Tìm chuyến khi khách gõ kiểu "Sài Gòn đi Đà Lạt ngày mai" hoặc "từ Hà Nội đến Huế"
 const findTrips = async (text) => {
     const cities = await stationM.cities();
-    // Ghép tên viết tắt hay gặp về đúng tên thành phố trong CSDL
     const HCM = 'TP. Hồ Chí Minh';
     const alias = { 'sai gon': HCM, 'tphcm': HCM, 'tp.hcm': HCM, 'hcm': HCM, 'ho chi minh': HCM };
-    // Tìm vị trí mỗi thành phố trong câu, thành phố đứng trước là nơi đi
     const found = [];
     for (const c of cities) {
         const i = text.indexOf(removeAccents(c));
@@ -202,7 +180,6 @@ const findTrips = async (text) => {
     return `Chuyến ${from} → ${to} ngày ${date(day)}:\n${lines.join('\n')}\nBạn tìm chuyến trên trang chủ để chọn ghế và đặt vé.`;
 };
 
-// Tra cứu vé khi khách gõ mã đặt chỗ + số điện thoại, VD: "DEMO26 0901234567"
 const findBooking = async (message) => {
     const phone = message.match(/0\d{9}/);
     const code = message.toUpperCase().match(/\b[A-Z0-9]{6}\b/g);
@@ -218,7 +195,6 @@ const findBooking = async (message) => {
     return 'Không tìm thấy đặt chỗ với mã và số điện thoại này. Bạn kiểm tra lại giúp mình nhé.';
 };
 
-// Trả lời vài câu hỏi cơ bản theo từ khóa, còn lại hướng dẫn gọi tổng đài
 const answer = async (message) => {
     const text = removeAccents(message);
     const booking = await findBooking(message);

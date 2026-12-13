@@ -1,14 +1,11 @@
-// TV2 - Trang tĩnh (Tailwind), câu hỏi thường gặp và chính sách
 import pageM from '../models/page.m.js';
 import { text, int, deleteAndRedirect } from '../utils/form.js';
 
-// ===== Trang tĩnh dùng layout static (Tailwind CSS) =====
 export const about = (req, res) => res.render('static/about', { layout: 'static', title: 'Giới thiệu' });
 export const guide = (req, res) => res.render('static/guide', { layout: 'static', title: 'Hướng dẫn đặt vé' });
 export const contact = (req, res) => res.render('static/contact', { layout: 'static', title: 'Liên hệ' });
 
 export const sendContact = (req, res) => {
-    // Đồ án chỉ hiện lời cảm ơn, không lưu tin nhắn
     res.render('static/contact', { layout: 'static', title: 'Liên hệ', sent: true, name: req.body.name });
 };
 
@@ -24,7 +21,6 @@ export const policy = async (req, res, next) => {
     res.render('static/policy', { layout: 'static', title: item.title, policy: item, paragraphs });
 };
 
-// ===== Quản trị câu hỏi thường gặp =====
 export const listFaqs = async (req, res) => {
     const faqs = await pageM.allFaqs();
     res.render('admin/faqs', { layout: 'admin', title: 'Câu hỏi thường gặp', faqs });
@@ -62,7 +58,6 @@ export const deleteFaq = async (req, res) => {
     await deleteAndRedirect(req, res, () => pageM.deleteFaq(int(req.params.id)), '/admin/faqs');
 };
 
-// ===== Quản trị chính sách =====
 export const listPolicies = async (req, res) => {
     const policies = await pageM.allPolicies();
     res.render('admin/policies', { layout: 'admin', title: 'Chính sách', policies });

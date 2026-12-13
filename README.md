@@ -61,6 +61,7 @@ npm run dev
 | `SESSION_SECRET` | Khóa ký cookie session |
 | `BASE_URL` | Địa chỉ web, dùng để tạo link trong email |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Máy chủ gửi email. Để trống `SMTP_HOST` thì email được in ra console và tài khoản mới kích hoạt ngay |
+| `GOOGLE_SCRIPT_URL`, `MAIL_SECRET` | Gửi email qua Google Apps Script khi chạy trên Render (Render chặn cổng SMTP). Mã script ở `docs/google-apps-script.gs` |
 
 ## Tài khoản thử
 

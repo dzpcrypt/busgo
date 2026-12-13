@@ -1,11 +1,9 @@
-// TV2 - Model tin tức
 import db from './db.js';
 
 export default {
     all: async () => await db('news').orderBy('created_at', 'desc'),
     one: async (id) => await db('news').where({ id }).first(),
     oneBySlug: async (slug) => await db('news').where({ slug, is_published: true }).first(),
-    // Tin đã đăng, có phân trang
     published: async (page, pageSize) => {
         const query = db('news').where('is_published', true);
         const totalRow = await query.clone().count('id as total').first();

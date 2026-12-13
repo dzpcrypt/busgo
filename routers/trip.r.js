@@ -6,11 +6,9 @@ import {
 import { requireRole } from '../middlewares/auth.mw.js';
 
 const router = express.Router();
-// Khách hàng
 router.get('/trips/search', getSearch);
 router.get('/api/trips', apiSearch);
 router.get('/trips/:id', getTripDetail);
-// Quản trị (nhân viên và admin)
 const staff = requireRole('staff', 'admin');
 router.get('/admin/trips', staff, getAdminTrips);
 router.get('/admin/trips/new', staff, getNewTrip);

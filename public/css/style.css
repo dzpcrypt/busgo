@@ -1,11 +1,9 @@
-/* CSS dùng chung cho trang khách và trang quản trị */
 :root { --brand: #ea580c; --brand-dark: #c2410c; }
 .text-brand { color: var(--brand) !important; }
 .bg-brand { background-color: var(--brand) !important; }
 .btn-brand { background: var(--brand); color: #fff; border-color: var(--brand); }
 .btn-brand:hover, .btn-brand:focus { background: var(--brand-dark); color: #fff; border-color: var(--brand-dark); }
 
-/* Trang chủ */
 .hero {
     background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.35)), url("/imgs/cover.jpg") center top / cover no-repeat;
     color: #fff;
@@ -14,7 +12,6 @@
 .search-card { border: 0; border-radius: 1rem; }
 .card-hover { transition: transform .15s, box-shadow .15s; }
 .card-hover:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.12); }
-/* Ảnh trong thẻ: cắt cho vừa khung, không bị méo */
 .img-cover { width: 100%; object-fit: cover; }
 .city-card { position: relative; display: block; border-radius: .75rem; overflow: hidden; color: #fff; }
 .city-card img { aspect-ratio: 4 / 3; transition: transform .3s; }
@@ -22,11 +19,9 @@
 .city-card span { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.5rem .75rem .6rem;
     background: linear-gradient(transparent, rgba(0,0,0,.7)); font-weight: 600; }
 
-/* Các bước đặt vé */
 .steps .step { flex: 1; text-align: center; padding: .5rem; border-bottom: 3px solid #dee2e6; color: #6c757d; }
 .steps .step.active { border-color: var(--brand); color: var(--brand); font-weight: 600; }
 
-/* Sơ đồ ghế (TV4): mỗi chỗ là icon chiếc ghế, màu đổi theo trạng thái */
 .seat-map { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; }
 .bus-body { display: inline-flex; flex-direction: column; gap: .4rem; padding: .75rem 1rem 1rem;
     border: 2px solid #ced4da; border-radius: 1.75rem 1.75rem .75rem .75rem; background: var(--bs-tertiary-bg); }
@@ -49,7 +44,6 @@
 .legend-box.held { background: #facc15; border-color: #ca8a04; }
 .legend-box.sold { background: #495057; border-color: #343a40; opacity: 0.55; }
 
-/* Trang quản trị */
 .admin-sidebar { width: 240px; min-height: 100vh; }
 @media (min-width: 992px) { .admin-sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; } }
 @media (max-width: 991.98px) { .admin-sidebar { background-color: #212529 !important; } }
@@ -58,7 +52,6 @@
 .admin-sidebar .nav-link i { width: 1.4rem; display: inline-block; }
 .stat-card i { font-size: 2rem; opacity: .8; }
 
-/* Chatbot (TV5) */
 .chat-toggle { position: fixed; right: 20px; bottom: 20px; width: 56px; height: 56px; z-index: 1050; }
 .chat-box { position: fixed; right: 20px; bottom: 86px; width: 340px; max-width: calc(100vw - 40px); z-index: 1050; }
 .chat-messages { height: 340px; overflow-y: auto; background: #f8f9fa; }
@@ -66,15 +59,12 @@
 .chat-msg.bot { background: #fff; border: 1px solid #dee2e6; }
 .chat-msg.me { background: var(--brand); color: #fff; margin-left: auto; }
 
-/* In vé: ẩn các phần không cần */
 @media print { nav, footer, .no-print, .chat-toggle, .chat-box { display: none !important; } }
 
-/* Trang tìm chuyến (TV3) */
 .border-brand { border-color: var(--brand) !important; }
 .trip-card .nav-link { color: #6c757d; }
 .trip-card .nav-link.active { color: var(--brand); font-weight: 600; }
 
-/* Vé điện tử (TV5): trông như tấm vé giấy, có cuống vé và 2 vết khoét tròn */
 .bus-ticket { display: flex; background: #fff; color: #212529; border-radius: 1rem; overflow: hidden;
     box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .25); }
 .ticket-main { flex: 1; min-width: 0; }

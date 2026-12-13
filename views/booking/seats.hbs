@@ -8,7 +8,6 @@
                         <h1 class="h5 mb-0">Chọn chỗ - {{seatLayout.name}}</h1>
                         {{> seat-legend}}
                     </div>
-                    {{!-- seat-map.js vẽ các ghế vào đây --}}
                     <div id="seatMap" class="seat-map"></div>
                     <p class="small text-muted text-center mt-3 mb-0">Sơ đồ tự cập nhật mỗi 5 giây.</p>
                 </div>
@@ -32,7 +31,7 @@
     const TRIP_ID = {{trip.id}};
     const PRICE = {{trip.price}};
     const MAX_SEATS = {{maxSeats}};
-    const SEATS = {{{json seats}}};      // [{ code, floor, row, col }]
+    const SEATS = {{{json seats}}};
     const COLS = {{seatLayout.cols}};
     const SEAT_TYPE = {{{json seatLayout.seat_type}}};
 </script>

@@ -85,7 +85,6 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
-    // Vẽ biểu đồ cột bằng Chart.js từ dữ liệu server truyền xuống
     const byDay = {{{json byDay}}};
     new Chart(document.getElementById('dayChart'), {
         type: 'bar',
@@ -95,7 +94,6 @@
         },
         options: { plugins: { legend: { display: false } } }
     });
-    // Biểu đồ số vé (cột) và tỉ lệ lấp đầy (đường, trục phải tính theo %)
     new Chart(document.getElementById('ticketChart'), {
         data: {
             labels: byDay.map((d) => d.day),

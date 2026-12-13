@@ -1,13 +1,9 @@
-// TV4 - Dữ liệu mẫu cho cả nhóm. Chạy: npm run seed (xóa dữ liệu cũ rồi tạo lại)
 import bcrypt from 'bcryptjs';
 import { randomCode } from '../../utils/codes.js';
 
-// Số nguyên ngẫu nhiên từ min đến max
 const randInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
-// Lấy ngẫu nhiên một phần tử của mảng
 const pick = (arr) => arr[randInt(0, arr.length - 1)];
 
-// Ngày giờ: cách hôm nay `days` ngày, lúc `hhmm` (ví dụ '07:30')
 const dayAt = (days, hhmm) => {
     const d = new Date();
     d.setDate(d.getDate() + days);
@@ -22,17 +18,14 @@ const randomName = () => `${pick(LAST)} ${pick(MIDDLE)} ${pick(FIRST)}`;
 const randomPhone = () => '09' + randInt(10000000, 99999999);
 
 export async function seed(knex) {
-    // Trong Docker mỗi lần khởi động đều chạy seed: đã có dữ liệu thì giữ nguyên
     if (process.env.SEED_ONLY_IF_EMPTY) {
         const row = await knex('users').count('* as n').first();
         if (Number(row.n) > 0) return console.log('Đã có dữ liệu, bỏ qua seed.');
     }
 
-    // Xóa dữ liệu cũ của mọi bảng và đặt lại id về 1
     await knex.raw(`TRUNCATE tickets, bookings, trips, buses, seat_layouts, route_stops, routes, pickup_points,
         stations, news, promotions, faqs, policies, users RESTART IDENTITY CASCADE`);
 
-    // ===== TV1: tài khoản (mật khẩu được băm bằng bcrypt) =====
     await knex('users').insert([
         { email: 'admin@busgo.vn', password: bcrypt.hashSync('Admin@123', 10), name: 'Quản trị BusGo', phone: '0900000001', role: 'admin', is_verified: true },
         { email: 'staff@busgo.vn', password: bcrypt.hashSync('Staff@123', 10), name: 'Nhân viên Soát Vé', phone: '0900000002', role: 'staff', is_verified: true },
@@ -43,29 +36,26 @@ export async function seed(knex) {
         await knex('users').insert({ email: `khach${i}@example.com`, password: customerPassword, name: randomName(), phone: randomPhone(), role: 'customer', is_verified: true });
     }
 
-    // ===== TV2: bến xe (id 1..11 theo thứ tự thêm) =====
     await knex('stations').insert([
-        { name: 'Bến xe Miền Đông mới', city: 'TP. Hồ Chí Minh', address: '501 Hoàng Hữu Nam, TP. Thủ Đức' },  // 1
-        { name: 'Bến xe Miền Tây', city: 'TP. Hồ Chí Minh', address: '395 Kinh Dương Vương, Bình Tân' },         // 2
-        { name: 'Bến xe Liên tỉnh Đà Lạt', city: 'Đà Lạt', address: '1 Tô Hiến Thành, Phường 3' },              // 3
-        { name: 'Bến xe phía Nam Nha Trang', city: 'Nha Trang', address: '58 Đường 23/10' },                     // 4
-        { name: 'Bến xe Vũng Tàu', city: 'Vũng Tàu', address: '192 Nam Kỳ Khởi Nghĩa' },                        // 5
-        { name: 'Bến xe Trung tâm Cần Thơ', city: 'Cần Thơ', address: 'QL1A, Hưng Thạnh, Cái Răng' },           // 6
-        { name: 'Bến xe Giáp Bát', city: 'Hà Nội', address: 'Km6 Giải Phóng, Hoàng Mai' },                      // 7
-        { name: 'Bến xe Mỹ Đình', city: 'Hà Nội', address: '20 Phạm Hùng, Nam Từ Liêm' },                       // 8
-        { name: 'Bến xe Niệm Nghĩa', city: 'Hải Phòng', address: '264 Trần Nguyên Hãn, Lê Chân' },              // 9
-        { name: 'Bến xe Trung tâm Đà Nẵng', city: 'Đà Nẵng', address: '201 Tôn Đức Thắng, Liên Chiểu' },        // 10
-        { name: 'Bến xe phía Nam Huế', city: 'Huế', address: '97 An Dương Vương' },                             // 11
-        // Các bến dọc đường, dùng làm điểm dừng của tuyến
-        { name: 'Bến xe Bảo Lộc', city: 'Bảo Lộc', address: 'QL20, Phường 2' },                                // 12
-        { name: 'Bến xe Phan Thiết', city: 'Phan Thiết', address: '217 Từ Văn Tư' },                           // 13
-        { name: 'Bến xe Bà Rịa', city: 'Bà Rịa', address: 'QL51, Phước Trung' },                                 // 14
-        { name: 'Bến xe Vĩnh Long', city: 'Vĩnh Long', address: '1E Đinh Tiên Hoàng, Phường 8' },               // 15
-        { name: 'Bến xe Hải Dương', city: 'Hải Dương', address: 'Đường Thanh Niên, Hải Tân' },                  // 16
-        { name: 'Bến xe Phú Lộc', city: 'Huế', address: 'QL1A, thị trấn Phú Lộc' },                             // 17
-        { name: 'Bến xe Vinh', city: 'Vinh', address: '77 Lê Lợi, Hưng Bình' }                                    // 18
+        { name: 'Bến xe Miền Đông mới', city: 'TP. Hồ Chí Minh', address: '501 Hoàng Hữu Nam, TP. Thủ Đức' },
+        { name: 'Bến xe Miền Tây', city: 'TP. Hồ Chí Minh', address: '395 Kinh Dương Vương, Bình Tân' },
+        { name: 'Bến xe Liên tỉnh Đà Lạt', city: 'Đà Lạt', address: '1 Tô Hiến Thành, Phường 3' },
+        { name: 'Bến xe phía Nam Nha Trang', city: 'Nha Trang', address: '58 Đường 23/10' },
+        { name: 'Bến xe Vũng Tàu', city: 'Vũng Tàu', address: '192 Nam Kỳ Khởi Nghĩa' },
+        { name: 'Bến xe Trung tâm Cần Thơ', city: 'Cần Thơ', address: 'QL1A, Hưng Thạnh, Cái Răng' },
+        { name: 'Bến xe Giáp Bát', city: 'Hà Nội', address: 'Km6 Giải Phóng, Hoàng Mai' },
+        { name: 'Bến xe Mỹ Đình', city: 'Hà Nội', address: '20 Phạm Hùng, Nam Từ Liêm' },
+        { name: 'Bến xe Niệm Nghĩa', city: 'Hải Phòng', address: '264 Trần Nguyên Hãn, Lê Chân' },
+        { name: 'Bến xe Trung tâm Đà Nẵng', city: 'Đà Nẵng', address: '201 Tôn Đức Thắng, Liên Chiểu' },
+        { name: 'Bến xe phía Nam Huế', city: 'Huế', address: '97 An Dương Vương' },
+        { name: 'Bến xe Bảo Lộc', city: 'Bảo Lộc', address: 'QL20, Phường 2' },
+        { name: 'Bến xe Phan Thiết', city: 'Phan Thiết', address: '217 Từ Văn Tư' },
+        { name: 'Bến xe Bà Rịa', city: 'Bà Rịa', address: 'QL51, Phước Trung' },
+        { name: 'Bến xe Vĩnh Long', city: 'Vĩnh Long', address: '1E Đinh Tiên Hoàng, Phường 8' },
+        { name: 'Bến xe Hải Dương', city: 'Hải Dương', address: 'Đường Thanh Niên, Hải Tân' },
+        { name: 'Bến xe Phú Lộc', city: 'Huế', address: 'QL1A, thị trấn Phú Lộc' },
+        { name: 'Bến xe Vinh', city: 'Vinh', address: '77 Lê Lợi, Hưng Bình' }
     ]);
-    // Mỗi bến 2 điểm đón/trả
     const stations = await knex('stations').orderBy('id');
     for (const s of stations) {
         await knex('pickup_points').insert([
@@ -74,16 +64,12 @@ export async function seed(knex) {
         ]);
     }
 
-    // Sơ đồ ghế: 3 loại xe phổ biến ở Việt Nam
-    // front_seats = ghế cạnh tài xế, back_seats = băng ghế dài cuối xe
-    // 1 = xe khách ghế ngồi 28 chỗ (7 hàng, 2 + 2), 2 = limousine 9 chỗ, 3 = xe 7 chỗ (1 tài xế + 6 khách)
     const layouts = [
         { name: 'Xe khách 28 chỗ', seat_type: 'Ghế ngồi', floors: 1, rows: 7, cols: 4, front_seats: 0, back_seats: 0 },
         { name: 'Limousine 9 chỗ', seat_type: 'Limousine', floors: 1, rows: 3, cols: 3, front_seats: 0, back_seats: 0 },
         { name: 'Xe 7 chỗ', seat_type: 'Xe 7 chỗ', floors: 1, rows: 1, cols: 3, front_seats: 1, back_seats: 2 }
     ];
     await knex('seat_layouts').insert(layouts);
-    // Danh sách mã ghế của từng sơ đồ (giống busM.seatsOf): A01, A02... tầng trên B01...
     const seatCodesOf = (layout) => {
         const codes = [];
         for (let floor = 1; floor <= layout.floors; floor++) {
@@ -94,8 +80,6 @@ export async function seed(knex) {
         return codes;
     };
 
-    // Tuyến (cả chiều đi và chiều về) và giờ chạy mỗi ngày
-    // [bến đi, bến đến, km, số phút, giá, sơ đồ ghế, các giờ chạy, điểm dừng [bến, số phút sau khi xuất bến]]
     const routeData = [
         [1, 3, 310, 420, 300000, 1, ['07:00', '13:30', '22:00'], [[12, 240]]],
         [1, 4, 430, 540, 280000, 1, ['08:00', '20:30'], [[13, 240]]],
@@ -104,26 +88,24 @@ export async function seed(knex) {
         [8, 9, 120, 150, 200000, 2, ['07:30', '14:00'], [[16, 80]]],
         [10, 11, 100, 150, 220000, 3, ['08:30', '16:00'], [[17, 70]]],
         [7, 10, 770, 900, 450000, 1, ['18:00'], [[18, 360], [11, 760]]],
-        [1, 7, 1700, 2100, 950000, 1, ['06:00', '12:00', '21:30'], [[13, 240], [4, 540], [10, 1080], [11, 1230], [18, 1700]]],   // TP.HCM - Hà Nội (35 tiếng)
-        [1, 10, 960, 1080, 550000, 1, ['09:00', '19:00'], [[13, 240], [4, 540]]],             // TP.HCM - Đà Nẵng (18 tiếng)
-        [6, 5, 210, 270, 230000, 2, ['07:00', '14:00'], [[2, 120]]],                         // Cần Thơ - Vũng Tàu (limousine)
-        [11, 7, 660, 780, 420000, 1, ['17:00'], [[18, 420]]]                                 // Huế - Hà Nội (xe khách, đi đêm)
+        [1, 7, 1700, 2100, 950000, 1, ['06:00', '12:00', '21:30'], [[13, 240], [4, 540], [10, 1080], [11, 1230], [18, 1700]]],
+        [1, 10, 960, 1080, 550000, 1, ['09:00', '19:00'], [[13, 240], [4, 540]]],
+        [6, 5, 210, 270, 230000, 2, ['07:00', '14:00'], [[2, 120]]],
+        [11, 7, 660, 780, 420000, 1, ['17:00'], [[18, 420]]]
     ];
-    const schedules = [];   // mỗi phần tử: một tuyến + một giờ chạy + một xe riêng
+    const schedules = [];
     let busNumber = 0;
     for (const [from, to, km, minutes, price, layoutId, times, stops] of routeData) {
         for (const [a, b] of [[from, to], [to, from]]) {
             const [route] = await knex('routes').insert({
                 from_station_id: a, to_station_id: b, distance_km: km, duration_min: minutes, base_price: price
             }, ['id']);
-            // Điểm dừng: chiều về thì số phút tính ngược lại (thời gian chạy - số phút chiều đi)
             for (const [stationId, m] of stops) {
                 await knex('route_stops').insert({
                     route_id: route.id, station_id: stationId, minutes_from_start: a === from ? m : minutes - m
                 });
             }
             for (const t of times) {
-                // Tuyến chạy hơn 1 ngày thì cần 2 xe chạy luân phiên (ngày chẵn/ngày lẻ)
                 const busCount = minutes > 1200 ? 2 : 1;
                 const busIds = [];
                 for (let k = 0; k < busCount; k++) {
@@ -140,7 +122,6 @@ export async function seed(knex) {
         }
     }
 
-    // ===== TV2: nội dung =====
     await knex('promotions').insert([
         { code: 'CHAOBAN', title: 'Giảm 10% cho lần đặt vé đầu tiên', discount_percent: 10, max_discount: 50000, start_date: dayAt(-30, '00:00'), end_date: dayAt(60, '00:00') },
         { code: 'SINHVIEN', title: 'Sinh viên giảm 15%', discount_percent: 15, max_discount: 40000, start_date: dayAt(-30, '00:00'), end_date: dayAt(90, '00:00') },
@@ -164,7 +145,6 @@ export async function seed(knex) {
         { slug: 'bao-mat', title: 'Chính sách bảo mật', content: 'BusGo chỉ dùng thông tin của bạn để đặt vé và liên hệ về chuyến đi.\n\nMật khẩu được băm bằng bcrypt, không ai đọc được mật khẩu gốc.' }
     ]);
 
-    // ===== TV3: chuyến xe từ 7 ngày trước đến hết 30/12 (ít nhất 10 ngày sau) =====
     const now = new Date();
     const dec30 = new Date(now.getFullYear(), 11, 30);
     const lastDay = Math.max(10, Math.ceil((dec30 - now) / (24 * 60 * 60 * 1000)));
@@ -184,12 +164,10 @@ export async function seed(knex) {
         }
     }
 
-    // ===== TV4: đặt chỗ mẫu =====
     const customers = await knex('users').where('role', 'customer').orderBy('id');
     const points = await knex('pickup_points').orderBy('id');
     const firstPoint = (stationId) => points.find((p) => p.station_id === stationId).id;
 
-    // Thêm một đặt chỗ đã thanh toán với các ghế cho trước
     const addBooking = async (trip, seats, user, code) => {
         const total = trip.price * seats.length;
         const [booking] = await knex('bookings').insert({
@@ -200,7 +178,6 @@ export async function seed(knex) {
             total, amount: total, status: 'paid',
             paid_at: new Date(trip.departAt.getTime() - randInt(1, 5) * 24 * 60 * 60 * 1000)
         }, ['id']);
-        // Chuyến đã chạy thì vé coi như đã lên xe
         const ticketStatus = trip.status === 'open' ? 'valid' : 'checked_in';
         for (const seat of seats) {
             await knex('tickets').insert({
@@ -210,17 +187,13 @@ export async function seed(knex) {
         }
     };
 
-    // Đặt chỗ demo DEMO26 của tài khoản khach@busgo.vn: chuyến TP.HCM -> Đà Lạt 3 ngày sau, ghế A05, A06
     const demoTrip = trips.find((t) => t.day === 3 && t.routeId === 1);
     await addBooking(demoTrip, ['A05', 'A06'], customers[0], 'DEMO26');
 
-    // Các chuyến khác: mỗi chuyến bán ngẫu nhiên khoảng 20% - 60% số ghế
     let count = 1;
     for (const trip of trips) {
         if (trip === demoTrip) continue;
-        // Xáo trộn danh sách ghế để ghế đã bán nằm rải rác trên sơ đồ
         const codes = seatCodesOf(layouts[trip.layoutId - 1]).sort(() => Math.random() - 0.5);
-        // Chuyến gần bán 20% - 60% ghế, chuyến xa (sau 10 ngày) chỉ bán 0% - 20%
         const rate = trip.day > 10 ? Math.random() * 0.2 : 0.2 + Math.random() * 0.4;
         const target = Math.floor(codes.length * rate);
         let seatIndex = 0;

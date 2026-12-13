@@ -1,15 +1,14 @@
-# Chạy cả hệ thống: docker compose up --build
 services:
   db:
     image: postgres:16-alpine
-    restart: unless-stopped   # Docker Desktop mở lại thì database tự chạy lại
+    restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: busgo
       TZ: Asia/Ho_Chi_Minh
     ports:
-      - "5433:5432"     # máy thật kết nối qua cổng 5433 (tránh trùng PostgreSQL cài sẵn)
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -17,7 +16,7 @@ services:
       interval: 3s
       retries: 20
 
-  mailpit:              # hộp thư giả để xem email: http://localhost:8025
+  mailpit:
     image: axllent/mailpit
     ports:
       - "8025:8025"

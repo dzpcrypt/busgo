@@ -1,4 +1,3 @@
-// TV3 - Trang chủ
 import stationM from '../models/station.m.js';
 import newsM from '../models/news.m.js';
 import promotionM from '../models/promotion.m.js';
@@ -9,6 +8,6 @@ export const getHome = async (req, res) => {
     const routes = await tripM.homeRoutes();
     const promotions = (await promotionM.current()).slice(0, 3);
     const news = await newsM.latest(3);
-    const today = new Date().toLocaleDateString('en-CA');   // dạng YYYY-MM-DD
+    const today = new Date().toLocaleDateString('en-CA');
     res.render('home/index', { cities, routes, promotions, news, today, searchDate: today });
 };

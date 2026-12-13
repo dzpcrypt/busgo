@@ -1,4 +1,3 @@
-// TV2 - Trang nội dung công khai
 import express from 'express';
 import * as news from '../controllers/news.c.js';
 import * as promotion from '../controllers/promotion.c.js';

@@ -1,8 +1,6 @@
-// TV2 - Model sơ đồ ghế và xe
 import db from './db.js';
 
 export default {
-    // ===== Sơ đồ ghế =====
     allLayouts: async () => await db('seat_layouts').orderBy('id'),
     oneLayout: async (id) => await db('seat_layouts').where({ id }).first(),
     addLayout: async (layout) => await db('seat_layouts').insert(layout),
@@ -19,12 +17,8 @@ export default {
         return errors;
     },
 
-    // Tổng số chỗ = ghế cạnh tài xế + số tầng x (số hàng x số cột + số chỗ hàng cuối)
     seatCount: (layout) => (layout.front_seats || 0) + layout.floors * (layout.rows * layout.cols + (layout.back_seats || 0)),
 
-    // Danh sách ghế của một sơ đồ: tầng dưới A01, A02..., tầng trên B01, B02...
-    // Ghế cạnh tài xế (row 0, front: true) chỉ có ở tầng dưới.
-    // Hàng cuối (back: true) là băng ghế dài, nằm sau các hàng thường
     seatsOf: (layout) => {
         const seats = [];
         for (let floor = 1; floor <= layout.floors; floor++) {
@@ -48,13 +42,11 @@ export default {
         return seats;
     },
 
-    // ===== Xe =====
     all: async () => await db('buses as b')
         .join('seat_layouts as l', 'l.id', 'b.layout_id')
         .select('b.*', 'l.name as layout_name', 'l.floors', 'l.rows', 'l.cols', 'l.front_seats', 'l.back_seats')
         .orderBy('b.id'),
     one: async (id) => await db('buses').where({ id }).first(),
-    // Sơ đồ ghế của một xe
     layoutOfBus: async (busId) => await db('seat_layouts as l')
         .join('buses as b', 'b.layout_id', 'l.id')
         .where('b.id', busId).select('l.*').first(),

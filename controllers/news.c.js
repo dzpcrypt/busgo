@@ -1,19 +1,15 @@
-// TV2 - Tin tức: trang công khai và trang quản trị
 import newsM from '../models/news.m.js';
 import { hasErrors, text, int, deleteAndRedirect } from '../utils/form.js';
 import { readPage, buildPager } from '../utils/pager.js';
 
 const PAGE_SIZE = 6;
 
-// Tách nội dung thành các đoạn văn (các đoạn cách nhau một dòng trống)
 const paragraphs = (content) => (content || '').split('\n\n').map((p) => p.trim()).filter((p) => p !== '');
 
-// Đổi tiêu đề thành slug: "Tin Tức Mới" -> "tin-tuc-moi"
 const slugify = (title) => title.toLowerCase()
     .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-// ===== Trang công khai =====
 export const index = async (req, res) => {
     const page = readPage(req.query.page);
     const { news, total } = await newsM.published(page, PAGE_SIZE);
@@ -27,7 +23,6 @@ export const show = async (req, res, next) => {
     res.render('content/news-detail', { title: item.title, item, paragraphs: paragraphs(item.content) });
 };
 
-// ===== Quản trị =====
 const readNews = (body) => ({
     title: text(body.title),
     summary: text(body.summary),
@@ -51,7 +46,6 @@ export const create = async (req, res) => {
     if (hasErrors(errors)) {
         return res.status(422).render('admin/news-form', { layout: 'admin', title: 'Thêm tin', values, errors });
     }
-    // Thêm thời gian vào cuối slug để không bị trùng
     values.slug = slugify(values.title) + '-' + Date.now();
     await newsM.add(values);
     req.session.flash = { type: 'success', message: 'Đã đăng tin' };

@@ -1,13 +1,10 @@
-// TV2 - Model tuyến xe
 import db from './db.js';
 
 export default {
-    // Kèm tên bến đi, bến đến
     all: async () => await db('routes as r')
         .join('stations as a', 'a.id', 'r.from_station_id')
         .join('stations as b', 'b.id', 'r.to_station_id')
         .select('r.*', 'a.name as from_name', 'a.city as from_city', 'b.name as to_name', 'b.city as to_city')
-        // Đếm số điểm dừng của tuyến
         .select(db.raw('(select count(*) from route_stops s where s.route_id = r.id)::int as stop_count'))
         .orderBy('r.id'),
     one: async (id) => await db('routes').where({ id }).first(),
@@ -15,8 +12,6 @@ export default {
     update: async (id, route) => await db('routes').where({ id }).update(route),
     delete: async (id) => await db('routes').where({ id }).del(),
 
-    // ===== Điểm dừng của tuyến =====
-    // Danh sách điểm dừng theo thứ tự thời gian
     stops: async (routeId) => await db('route_stops as s')
         .join('stations as st', 'st.id', 's.station_id')
         .where('s.route_id', routeId)

@@ -1,6 +1,3 @@
-// TV1 - Kiểm tra đăng nhập và phân quyền
-
-// Chỉ cho đi tiếp khi đã đăng nhập, ngược lại chuyển đến trang đăng nhập
 export const requireLogin = (req, res, next) => {
     if (!req.session.user) {
         return res.redirect('/auth/login?next=' + encodeURIComponent(req.originalUrl));
@@ -8,7 +5,6 @@ export const requireLogin = (req, res, next) => {
     next();
 };
 
-// Chỉ cho các vai trò được liệt kê đi tiếp, ví dụ requireRole('admin')
 export const requireRole = (...roles) => (req, res, next) => {
     if (!req.session.user) {
         return res.redirect('/auth/login?next=' + encodeURIComponent(req.originalUrl));

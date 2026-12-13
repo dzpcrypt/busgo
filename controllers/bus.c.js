@@ -1,8 +1,6 @@
-// TV2 - Quản lý sơ đồ ghế và xe
 import busM from '../models/bus.m.js';
 import { hasErrors, text, int, deleteAndRedirect } from '../utils/form.js';
 
-// ===== Sơ đồ ghế =====
 const readLayout = (body) => ({
     name: text(body.name),
     seat_type: text(body.seat_type),
@@ -56,7 +54,6 @@ export const deleteLayout = async (req, res) => {
     await deleteAndRedirect(req, res, () => busM.deleteLayout(int(req.params.id)), '/admin/layouts');
 };
 
-// ===== Xe =====
 const readBus = (body) => ({
     plate: text(body.plate),
     layout_id: int(body.layout_id),
@@ -79,7 +76,6 @@ export const newBus = async (req, res) => {
     await renderBusForm(res, 'Thêm xe', { is_active: true }, {});
 };
 
-// Lưu xe; biển số trùng (lỗi UNIQUE 23505) thì báo lỗi ở ô biển số
 const saveBus = async (req, res, id) => {
     const title = id ? 'Sửa xe' : 'Thêm xe';
     const values = readBus(req.body);
