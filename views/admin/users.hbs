@@ -1,0 +1,69 @@
+<div class="row g-3">
+    <div class="col-xl-8">
+        <form class="d-flex gap-2 mb-3" method="get">
+            <input name="q" class="form-control" placeholder="Tìm theo tên hoặc email" value="{{q}}">
+            <select name="role" class="form-select" style="max-width: 180px">
+                <option value="">Mọi vai trò</option>
+                <option value="customer" {{#if (eq role 'customer')}}selected{{/if}}>Khách hàng</option>
+                <option value="staff" {{#if (eq role 'staff')}}selected{{/if}}>Nhân viên</option>
+                <option value="admin" {{#if (eq role 'admin')}}selected{{/if}}>Quản trị</option>
+            </select>
+            <button class="btn btn-primary">Tìm</button>
+        </form>
+        <p class="small text-muted mb-2">Tìm thấy {{total}} người dùng</p>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle bg-white">
+                <thead class="table-light"><tr><th>#</th><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead>
+                <tbody>
+                    {{#each users}}
+                    <tr>
+                        <td>{{id}}</td>
+                        <td>{{name}}<div class="small text-muted">{{phone}}</div></td>
+                        <td>{{email}}</td>
+                        <td>
+                            <form method="post" action="/admin/users/{{id}}/role" class="d-flex gap-1">
+                                <select name="role" class="form-select form-select-sm" onchange="this.form.submit()">
+                                    <option value="customer" {{#if (eq role 'customer')}}selected{{/if}}>Khách hàng</option>
+                                    <option value="staff" {{#if (eq role 'staff')}}selected{{/if}}>Nhân viên</option>
+                                    <option value="admin" {{#if (eq role 'admin')}}selected{{/if}}>Quản trị</option>
+                                </select>
+                            </form>
+                        </td>
+                        <td>
+                            {{#if is_locked}}<span class="badge text-bg-danger">Đã khóa</span>
+                            {{else if is_verified}}<span class="badge text-bg-success">Hoạt động</span>
+                            {{else}}<span class="badge text-bg-warning">Chưa xác thực</span>{{/if}}
+                        </td>
+                        <td>
+                            <form method="post" action="/admin/users/{{id}}/lock">
+                                <button class="btn btn-sm {{#if is_locked}}btn-outline-success{{else}}btn-outline-danger{{/if}}">
+                                    {{#if is_locked}}Mở khóa{{else}}Khóa{{/if}}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+        {{> pagination pager=pager}}
+    </div>
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h6">Tạo tài khoản nhân viên</h2>
+                <form method="post" action="/admin/users">
+                    <input name="name" class="form-control mb-2" placeholder="Họ tên" required>
+                    <input type="email" name="email" class="form-control mb-2" placeholder="Email" required>
+                    <input name="phone" class="form-control mb-2" placeholder="Số điện thoại">
+                    <input type="password" name="password" class="form-control mb-2" placeholder="Mật khẩu" minlength="6" required>
+                    <select name="role" class="form-select mb-2">
+                        <option value="staff">Nhân viên</option>
+                        <option value="admin">Quản trị</option>
+                    </select>
+                    <button class="btn btn-primary w-100">Tạo</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

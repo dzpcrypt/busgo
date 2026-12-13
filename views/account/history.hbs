@@ -1,0 +1,33 @@
+<div class="container py-4">
+    <h1 class="h4 mb-3">Lịch sử đặt vé</h1>
+    <ul class="nav nav-pills mb-3">
+        {{#each tabs}}
+        <li class="nav-item">
+            <a class="nav-link {{#if active}}active{{/if}}" href="/account/history{{#if status}}?status={{status}}{{/if}}">{{text}}</a>
+        </li>
+        {{/each}}
+    </ul>
+    {{#if bookings.length}}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white shadow-sm">
+            <thead class="table-light">
+                <tr><th>Mã</th><th>Tuyến</th><th>Khởi hành</th><th>Số tiền</th><th>Trạng thái</th><th></th></tr>
+            </thead>
+            <tbody>
+                {{#each bookings}}
+                <tr>
+                    <td class="fw-bold">{{code}}</td>
+                    <td>{{from_city}} → {{to_city}}</td>
+                    <td>{{datetime depart_at}}</td>
+                    <td>{{money amount}}</td>
+                    <td><span class="badge text-bg-{{statusColor status}}">{{statusText status}}</span></td>
+                    <td><a href="/booking/{{code}}" class="btn btn-sm btn-outline-primary">Xem</a></td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+    {{else}}
+    <p class="text-muted">Không có đặt chỗ nào. <a href="/">Tìm chuyến ngay</a></p>
+    {{/if}}
+</div>

@@ -1,0 +1,14 @@
+<div class="container py-5" style="max-width: 440px">
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h1 class="h4 mb-3 text-center">Đặt mật khẩu mới</h1>
+            {{#if error}}<div class="alert alert-danger">{{error}}</div>{{/if}}
+            <form method="post" action="/auth/reset">
+                <input type="hidden" name="token" value="{{token}}">
+                <input type="password" name="password" class="form-control mb-3" placeholder="Mật khẩu mới" minlength="8" required>
+                <input type="password" name="confirmPassword" class="form-control mb-3" placeholder="Nhập lại mật khẩu" minlength="8" required>
+                <button class="btn btn-brand w-100">Lưu mật khẩu</button>
+            </form>
+        </div>
+    </div>
+</div>

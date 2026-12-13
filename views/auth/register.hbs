@@ -1,0 +1,35 @@
+<div class="container py-5" style="max-width: 480px">
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h1 class="h4 mb-3 text-center">Đăng ký tài khoản</h1>
+            {{#if error}}<div class="alert alert-danger">{{error}}</div>{{/if}}
+            <form method="post" action="/auth/register">
+                <div class="mb-3">
+                    <label class="form-label">Họ tên</label>
+                    <input name="name" class="form-control" value="{{form.name}}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" value="{{form.email}}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Số điện thoại</label>
+                    <input name="phone" class="form-control" value="{{form.phone}}" pattern="0[0-9]{9}" required>
+                </div>
+                <div class="row">
+                    <div class="col mb-3">
+                        <label class="form-label">Mật khẩu</label>
+                        <input type="password" name="password" class="form-control" minlength="8" required>
+                    </div>
+                    <div class="col mb-3">
+                        <label class="form-label">Nhập lại</label>
+                        <input type="password" name="confirmPassword" class="form-control" minlength="8" required>
+                    </div>
+                </div>
+                <div class="form-text mb-3">Mật khẩu ít nhất 8 ký tự, có cả chữ và số.</div>
+                <button class="btn btn-brand w-100">Đăng ký</button>
+            </form>
+            <p class="text-center small mt-3 mb-0">Đã có tài khoản? <a href="/auth/login">Đăng nhập</a></p>
+        </div>
+    </div>
+</div>
