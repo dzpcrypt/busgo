@@ -223,6 +223,21 @@ async function openBooking(id) {
     render();
 }
 
+// Cập nhật trạng thái ghế liên tục: mỗi 5 giây tải lại ghế của chuyến đang mở.
+// Ghế mình đang chọn mà vừa bị người khác giữ thì bỏ chọn và báo cho khách.
+async function refreshSeats() {
+    if (!openTrip || !openTrip.data) return;
+    const id = openTrip.id;
+    const res = await fetch(`/api/trips/${id}/seats`);
+    if (!res.ok || !openTrip || openTrip.id !== id) return;
+    openTrip.status = await res.json();
+    const taken = [...openTrip.selected].filter((code) => openTrip.status[code]);
+    taken.forEach((code) => openTrip.selected.delete(code));
+    renderSeats();
+    if (taken.length) alert(`Ghế ${taken.join(', ')} vừa có người khác chọn, bạn hãy chọn ghế khác.`);
+}
+setInterval(refreshSeats, 5000);
+
 // ===== Sự kiện =====
 results.addEventListener('click', (e) => {
     const card = e.target.closest('.trip-card');
